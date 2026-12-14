@@ -1,0 +1,30 @@
+# Archivos temporales y copias de respaldo
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+*.bak
+
+# Configuraciones locales de IDE
+.vscode/
+.idea/
+*.iml
+.vs/
+.settings/
+.project
+.classpath
+
+# Archivos del sistema operativo
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Ejecutables JAR del simulador MARS (incluye variantes de mayúsculas)
+*[Mm][Aa][Rr][Ss]*.[Jj][Aa][Rr]
+
+# Conservar las evidencias de pruebas incluso si coinciden con patrones anteriores
+!tests/evidencias/**/
+!tests/evidencias/**
