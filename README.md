@@ -5,7 +5,7 @@
 - **Asignatura:** Estructura de Computadores.
 - **Universidad:** Universidad de Santiago de Chile.
 - **Repositorio:** https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo
-- **Estado actual:** T05 completada en MARS 4.5. El programa lee líneas y convierte el primer número de cada una. La evaluación RPN y los 16 casos oficiales siguen pendientes.
+- **Estado actual:** T06 completada. Se verificaron `push` y `pop` en MARS 4.5. La consola conserva el diagnóstico de T05. La evaluación RPN y los 16 casos oficiales siguen pendientes.
 
 ## Objetivo
 
@@ -34,15 +34,16 @@ CalculadoraRPN_EdeCo/
 ├── AGENTS.md                 # Instrucciones de trabajo para Codex
 ├── .gitignore                # Exclusiones del control de versiones
 ├── src/
-│   └── rpn.asm               # Ciclo interactivo y conversión ASCII
+│   └── rpn.asm               # Lectura, conversión ASCII y pila de operandos
 ├── docs/
-│   └── IA.md                 # Tres entradas en borrador y reflexión pendiente
+│   └── IA.md                 # Cuatro entradas en borrador y reflexión pendiente
 ├── specs/
 │   └── spec.md               # Requisitos, plan técnico aprobado y tareas
 └── tests/
     ├── casos.md              # 16 casos obligatorios pendientes de ejecución
     └── evidencias/
-        └── T05.md            # Pruebas parciales de lectura, conversión y registros
+        ├── T05.md            # Pruebas de lectura, conversión y registros
+        └── T06.md            # Pruebas de pila, memoria y regresión de T05
 ```
 
 ## Instrucciones de ejecución
@@ -112,6 +113,17 @@ El [mapa de memoria](specs/spec.md#22-mapa-de-memoria) reserva espacio para
 64 operandos en el segmento de datos. El stack del sistema conserva los
 registros y las direcciones de retorno.
 
+### T06. Pila de operandos
+
+`cantidad` indica cuántos enteros están activos. Si hay tres, ocupan los
+índices 0, 1 y 2. El siguiente `push` escribe en el índice 3 y aumenta el
+contador. Un `pop` con tres elementos reduce primero el contador a 2 y lee
+el índice 2. Cada índice se multiplica por cuatro para obtener el desplazamiento
+en bytes. Si la pila está vacía, `pop` devuelve `$v1 = 1` sin cambiarla.
+
+Las [pruebas de T06](tests/evidencias/T06.md) llamaron directamente a ambos
+procedimientos desde un programa temporal.
+
 ## Tabla de saltos
 
 El [diseño aprobado](specs/spec.md#24-tabla-de-saltos) usa 96 entradas
@@ -121,9 +133,10 @@ salta con `jr`.
 
 ## Limitaciones
 
-T05 solo convierte el primer número decimal tras los espacios iniciales.
-Supone entradas numéricas válidas entre 0 y 2147483647. Las reservas de
-memoria para la pila de operandos y la tabla de saltos todavía no se usan.
+La consola solo convierte el primer número decimal tras los espacios iniciales.
+Supone entradas numéricas válidas entre 0 y 2147483647. Todavía no llama
+a la pila ni usa la tabla de saltos. Antes de llamar a `push` debe haber
+menos de 64 elementos, según el alcance obligatorio.
 
 ## Extensiones
 

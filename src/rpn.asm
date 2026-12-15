@@ -1,12 +1,11 @@
 # PEP 3 - Calculadora RPN | Bryan Alcarruz
-# T05: lectura y conversion. Aun no se evaluan expresiones.
+# T06: pila de operandos. La consola conserva el diagnostico de T05.
 
 .data
 .align 2
 buffer:     .space 128
-# Reservas del mapa aprobado. T05 no usa la pila ni la tabla.
-pila_rpn:   .space 256
-cantidad:   .word 0
+pila_rpn:   .space 256      # 64 enteros de 4 bytes.
+cantidad:   .word 0          # Numero de operandos activos.
 jump_table: .space 384
 
 prompt:     .asciiz "RPN> "
@@ -120,3 +119,40 @@ leer_digito:
 
 fin_numero:
     jr    $ra               # El cursor queda sobre el separador o terminador.
+
+# push (hoja)
+# Proposito: apilar un entero en pila_rpn. Requiere cantidad < 64.
+# Entrada: $a0 contiene el entero.
+# Salidas: sin valor de retorno. Actualiza pila_rpn y cantidad.
+# Modifica: $t0, $t1 y $t2. No usa el stack del sistema.
+push:
+    lw    $t0, cantidad
+    sll   $t1, $t0, 2       # Indice libre * 4 bytes por entero.
+    la    $t2, pila_rpn
+    addu  $t2, $t2, $t1
+    sw    $a0, 0($t2)
+    addiu $t0, $t0, 1
+    sw    $t0, cantidad
+    jr    $ra
+
+# pop (hoja)
+# Proposito: retirar el ultimo operando si la pila contiene elementos.
+# Entradas: ninguna.
+# Salidas: $v1 = 0 y valor en $v0 al extraer. Si esta vacia, $v1 = 1
+# y se ignora $v0. En ese caso cantidad no cambia.
+# Modifica: $t0, $t1, $t2, $v0 y $v1. No usa el stack del sistema.
+pop:
+    lw    $t0, cantidad
+    beqz  $t0, pop_vacia    # Evitar el indice -1 y cualquier lectura de pila.
+    addiu $t0, $t0, -1      # El tope estaba en cantidad - 1.
+    sw    $t0, cantidad
+    sll   $t1, $t0, 2
+    la    $t2, pila_rpn
+    addu  $t2, $t2, $t1
+    lw    $v0, 0($t2)
+    li    $v1, 0
+    jr    $ra
+
+pop_vacia:
+    li    $v1, 1
+    jr    $ra

@@ -42,6 +42,20 @@
 | Verificación | Codex ejecutó las [pruebas parciales de T05](../tests/evidencias/T05.md) en MARS 4.5. Las comprobaciones personales del estudiante siguen pendientes. |
 | Error de IA detectado y corrección | Pendiente de revisión por el estudiante. |
 
+## Entrada 4. Pila de operandos de T06 (borrador)
+
+| Campo | Registro |
+| --- | --- |
+| Fecha | 15 de diciembre de 2026 |
+| Herramienta | Codex |
+| Objetivo | Implementar y comprobar la pila de 64 operandos antes de integrarla con la evaluación RPN. |
+| Prompt resumido | Seguir RF5 y los contratos de T03 para implementar `push` y `pop` como procedimientos hoja. Probar en MARS el orden, los límites, el contador y los registros sin modificar la consola de T05. |
+| Respuesta de la IA | Codex usó `cantidad` como índice libre al apilar y lo redujo antes de leer el tope al retirar. En una pila vacía, `pop` informa el error por `$v1`. |
+| Decisión | Pendiente de revisión por el estudiante. |
+| Justificación | Pendiente de completar por el estudiante. |
+| Verificación | Codex comprobó 146 llamadas en MARS y repitió las pruebas de T05. Los [resultados](../tests/evidencias/T06.md) incluyen memoria y registros. Las verificaciones personales del estudiante siguen pendientes. |
+| Error de IA detectado y corrección | Codex corrigió el límite del volcado temporal para incluir la última palabra de la prueba. Queda pendiente la revisión personal del estudiante. |
+
 ## Plantilla de registro
 
 Copiar este bloque para cada interacción que se documente.
