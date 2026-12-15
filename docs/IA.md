@@ -28,6 +28,20 @@
 | Verificación | Bryan informó que revisó el diseño con apoyo de ChatGPT y que no identificó impedimentos para continuar. Codex cotejó los contratos y los desplazamientos con el apartado 5.2 y los anexos C y D. Las verificaciones prácticas personales del estudiante sobre la calculadora siguen pendientes. |
 | Error de IA detectado y corrección | Pendiente de revisión por el estudiante. |
 
+## Entrada 3. Lectura interactiva y conversión ASCII de T05 (borrador)
+
+| Campo | Registro |
+| --- | --- |
+| Fecha | 15 de diciembre de 2026 |
+| Herramienta | Codex |
+| Objetivo | Comprobar la lectura de líneas, la salida con `q` y la conversión de enteros antes de implementar la evaluación RPN. |
+| Prompt resumido | Seguir RF1–RF4, el contrato de `parse_numero` y el marco de `main` de la especificación. Usar MARS 4.5 para verificar valores, cursores y registros sin avanzar a T06. |
+| Respuesta de la IA | Codex implementó `main` y `parse_numero` en `src/rpn.asm`. El diagnóstico provisional muestra el primer número y la posición del cursor. La multiplicación por diez suma los productos por ocho y por dos obtenidos con desplazamientos. |
+| Decisión | Pendiente de revisión por el estudiante. |
+| Justificación | Pendiente de completar por el estudiante. |
+| Verificación | Codex ejecutó las [pruebas parciales de T05](../tests/evidencias/T05.md) en MARS 4.5. Las comprobaciones personales del estudiante siguen pendientes. |
+| Error de IA detectado y corrección | Pendiente de revisión por el estudiante. |
+
 ## Plantilla de registro
 
 Copiar este bloque para cada interacción que se documente.

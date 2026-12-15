@@ -5,7 +5,7 @@
 - **Asignatura:** Estructura de Computadores.
 - **Universidad:** Universidad de Santiago de Chile.
 - **Repositorio:** https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo
-- **Estado actual:** T03 y T04 completadas. Bryan Alcarruz aprobó el diseño técnico y Codex verificó el entorno con el ejemplo del Anexo A el 15 de diciembre de 2026. La implementación y la ejecución de los 16 casos oficiales siguen pendientes.
+- **Estado actual:** T05 completada en MARS 4.5. El programa lee líneas y convierte el primer número de cada una. La evaluación RPN y los 16 casos oficiales siguen pendientes.
 
 ## Objetivo
 
@@ -34,21 +34,32 @@ CalculadoraRPN_EdeCo/
 ├── AGENTS.md                 # Instrucciones de trabajo para Codex
 ├── .gitignore                # Exclusiones del control de versiones
 ├── src/
-│   └── .gitkeep              # Conserva el directorio hasta implementar rpn.asm
+│   └── rpn.asm               # Ciclo interactivo y conversión ASCII
 ├── docs/
-│   └── IA.md                 # Dos entradas en borrador y reflexión pendiente
+│   └── IA.md                 # Tres entradas en borrador y reflexión pendiente
 ├── specs/
 │   └── spec.md               # Requisitos, plan técnico aprobado y tareas
 └── tests/
     ├── casos.md              # 16 casos obligatorios pendientes de ejecución
     └── evidencias/
-        └── .gitkeep          # Conserva el directorio de futuras evidencias
+        └── T05.md            # Pruebas parciales de lectura, conversión y registros
 ```
 
-El programa completo se mantendrá en `src/rpn.asm` cuando comience la implementación.
-Ese archivo aún no existe.
-
 ## Instrucciones de ejecución
+
+### T05. Lectura y conversión provisional
+
+Desde la raíz del repositorio, con las variables `$javaMARS` y `$jarMARS`
+definidas en T04, ejecutar en PowerShell
+
+```powershell
+& $javaMARS -jar $jarMARS nc ae1 se2 src/rpn.asm
+```
+
+Escribir una línea tras el prompt `RPN> ` y pulsar Enter. Solo `q` en una línea
+sin espacios termina el programa. El bloque provisional `[T05]` muestra el
+primer número y el desplazamiento del primer byte posterior a sus dígitos,
+contado desde el inicio del búfer. Se sustituirá al integrar `evaluar`.
 
 ### T04. Comprobación del entorno en PowerShell
 
@@ -88,12 +99,12 @@ devuelve 2 si falla la simulación. Se mantuvo la configuración predeterminada
 del simulador. En el entorno restringido, Java mostró advertencias de acceso
 al registro de preferencias de Windows. No impidieron la ejecución.
 
-La comprobación se hizo por terminal. Las instrucciones para ejecutar la
-calculadora quedan pendientes de su implementación.
-
 ## Ejemplos
 
-Pendientes de definir a partir de la especificación aprobada.
+Al introducir `3 4 +`, MARS mostró `[T05] Primer numero: 3 | Cursor: 1`.
+El cursor quedó sobre el primer espacio. La suma aún no se ejecuta.
+Las [pruebas parciales de T05](tests/evidencias/T05.md) incluyen la sesión
+de consola y las comprobaciones de registros.
 
 ## Mapa de memoria
 
@@ -110,7 +121,9 @@ salta con `jr`.
 
 ## Limitaciones
 
-Pendientes de definir y verificar. No hay funcionalidades implementadas.
+T05 solo convierte el primer número decimal tras los espacios iniciales.
+Supone entradas numéricas válidas entre 0 y 2147483647. Las reservas de
+memoria para la pila de operandos y la tabla de saltos todavía no se usan.
 
 ## Extensiones
 
