@@ -5,7 +5,7 @@
 - **Asignatura:** Estructura de Computadores.
 - **Universidad:** Universidad de Santiago de Chile.
 - **Repositorio:** https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo
-- **Estado actual:** en planificación. La calculadora todavía no está implementada.
+- **Estado actual:** T02 pendiente de revisión. La especificación funcional y los 16 casos oficiales están preparados. La implementación y la ejecución de las pruebas siguen pendientes.
 
 ## Objetivo
 
@@ -26,7 +26,7 @@ las decisiones técnicas y la revisión conceptual se trabajarán principalmente
 en un proyecto separado de ChatGPT. Codex se utilizará sobre el repositorio local
 para implementar tareas específicas aprobadas, revisar código y ejecutar pruebas.
 
-La especificación en `specs/spec.md` está pendiente de elaboración y aprobación.
+El plan técnico de `specs/spec.md` sigue pendiente de elaboración y aprobación.
 El uso de IA se documentará en `docs/IA.md` mediante registros reales.
 
 ## Estructura del repositorio
@@ -39,11 +39,11 @@ CalculadoraRPN_EdeCo/
 ├── src/
 │   └── .gitkeep              # Conserva el directorio hasta implementar rpn.asm
 ├── docs/
-│   └── IA.md                 # Plantilla de bitácora de IA y reflexión final
+│   └── IA.md                 # Primera entrada en borrador y reflexión pendiente
 ├── specs/
-│   └── spec.md               # Especificación, plan técnico y tareas pendientes
+│   └── spec.md               # Especificación en revisión, plan pendiente y tareas
 └── tests/
-    ├── casos.md              # Casos obligatorios y adicionales por definir
+    ├── casos.md              # 16 casos obligatorios pendientes de ejecución
     └── evidencias/
         └── .gitkeep          # Conserva el directorio de futuras evidencias
 ```
