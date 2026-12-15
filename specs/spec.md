@@ -308,7 +308,7 @@ correspondiente. T11 es opcional y no condiciona la entrega obligatoria.
 | T01. Inicialización del repositorio | §7.1, §9 | — | Estructura inicial y plantillas versionadas. | Completada (`cba45d8`) |
 | T02. Especificación funcional y casos de prueba | RF1–RF8, §6 | T01 | Ocho requisitos con criterios de aceptación y 16 casos transcritos con salidas esperadas. | Completada (`f9f4774`) |
 | T03. Diseño técnico y planificación SDD | §5, §9 | T02 | Contratos, memoria, registros, despacho, flujo y tareas revisados por el estudiante antes de implementar. | Completada |
-| T04. Preparación del entorno Java y MARS | §5.4, anexo A | T01 | Java disponible y ejemplo del anexo ensamblado y ejecutado en MARS 4.5 con la configuración predeterminada. | Pendiente |
+| T04. Preparación del entorno Java y MARS | §5.4, anexo A | T01 | Java disponible y ejemplo del anexo ensamblado y ejecutado en MARS 4.5 con la configuración predeterminada. | [Completada](../README.md#t04-comprobación-del-entorno-en-powershell) |
 | T05. Lectura interactiva y conversión ASCII | RF1–RF4 | T03, T04 | Se muestra el prompt, se reconoce solo la línea exacta `q` y se comprueba el valor y el cursor tras convertir `0`, números de varias cifras y `2147483647`. | Pendiente |
 | T06. Pila de operandos | RF5 | T05 | Se verifica el orden de extracción inverso al de inserción, la capacidad de 64 enteros y el retorno de `pop` vacío sin alterar el contador. | Pendiente |
 | T07. Tabla de saltos | RF7, §5.3 | T05 | Se comprueban cuatro destinos aritméticos, 92 inválidos, límites del índice y despacho con `lw` y `jr`. | Pendiente |

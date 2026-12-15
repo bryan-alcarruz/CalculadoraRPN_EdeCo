@@ -25,7 +25,7 @@
 | Respuesta de la IA | Codex propuso separar las dos pilas, guardar el primer operando extraído en `$s1` y devolver el carácter inválido en `$v0` cuando `$v1 = 2`. Preparó pseudocódigo, un diagrama y criterios de finalización por tarea. |
 | Decisión | Bryan Alcarruz aprobó el diseño técnico propuesto para T03 el 15 de diciembre de 2026. |
 | Justificación | Pendiente de completar por el estudiante. |
-| Verificación | Codex cotejó los contratos y los desplazamientos con el apartado 5.2 y los anexos C y D. La implementación y las pruebas en MARS siguen pendientes. |
+| Verificación | Bryan informó que revisó el diseño con apoyo de ChatGPT y que no identificó impedimentos para continuar. Codex cotejó los contratos y los desplazamientos con el apartado 5.2 y los anexos C y D. Las verificaciones prácticas personales del estudiante sobre la calculadora siguen pendientes. |
 | Error de IA detectado y corrección | Pendiente de revisión por el estudiante. |
 
 ## Plantilla de registro

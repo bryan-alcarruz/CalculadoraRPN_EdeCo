@@ -5,7 +5,7 @@
 - **Asignatura:** Estructura de Computadores.
 - **Universidad:** Universidad de Santiago de Chile.
 - **Repositorio:** https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo
-- **Estado actual:** T03 completada. Bryan Alcarruz aprobó el diseño técnico el 15 de diciembre de 2026. La implementación y la ejecución de los 16 casos oficiales siguen pendientes.
+- **Estado actual:** T03 y T04 completadas. Bryan Alcarruz aprobó el diseño técnico y Codex verificó el entorno con el ejemplo del Anexo A el 15 de diciembre de 2026. La implementación y la ejecución de los 16 casos oficiales siguen pendientes.
 
 ## Objetivo
 
@@ -50,7 +50,46 @@ Ese archivo aún no existe.
 
 ## Instrucciones de ejecución
 
-Pendientes de documentar y verificar cuando exista una implementación.
+### T04. Comprobación del entorno en PowerShell
+
+El 15 de diciembre de 2026, `java -version` no encontró Java en el PATH de
+Windows x64. Se usó el ejecutable de la extensión Java de Red Hat para VS Code
+por su ruta completa. La ruta depende de la versión de la extensión y puede
+cambiar al actualizarla. No se instaló un JDK ni se modificó el PATH.
+
+Se descargó [MARS 4.5 desde el sitio de los autores](https://dpetersanderson.github.io/download.html)
+y se guardó el ejemplo `hola.asm` del Anexo A.3 junto al JAR, fuera del
+repositorio. Estos comandos reproducen la prueba con los archivos ya guardados.
+
+```powershell
+$javaMARS = Join-Path $env:USERPROFILE '.vscode\extensions\redhat.java-1.59.0-win32-x64\jre\25.0.5.1-win32-x86_64\bin\java.exe'
+$carpetaMARS = Join-Path $env:USERPROFILE 'MARS'
+$jarMARS = Join-Path $carpetaMARS 'Mars4_5.jar'
+$ejemploMARS = Join-Path $carpetaMARS 'hola.asm'
+
+& $javaMARS -version
+& $javaMARS -jar $jarMARS h
+& $javaMARS -jar $jarMARS nc a ae1 $ejemploMARS
+$LASTEXITCODE
+& $javaMARS -jar $jarMARS nc ae1 se2 $ejemploMARS
+$LASTEXITCODE
+```
+
+| Comprobación | Resultado observado |
+| --- | --- |
+| Java por ruta directa | Eclipse Temurin OpenJDK 25.0.5.1 LTS, 64 bits. |
+| Ayuda del simulador (`h`) | MARS 4.5 reconoció las opciones de terminal. |
+| Solo ensamblado (`a`) | Código de salida 0. |
+| Ensamblado y ejecución | Se imprimió `Hola MARS!` y el proceso terminó con código 0. |
+
+Según la [ayuda de MARS](https://dpetersanderson.github.io/Help/MarsHelpCommand.html),
+`nc` omite el encabezado, `ae1` devuelve 1 si falla el ensamblado y `se2`
+devuelve 2 si falla la simulación. Se mantuvo la configuración predeterminada
+del simulador. En el entorno restringido, Java mostró advertencias de acceso
+al registro de preferencias de Windows. No impidieron la ejecución.
+
+La comprobación se hizo por terminal. Las instrucciones para ejecutar la
+calculadora quedan pendientes de su implementación.
 
 ## Ejemplos
 
