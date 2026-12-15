@@ -5,7 +5,7 @@
 - **Asignatura:** Estructura de Computadores.
 - **Universidad:** Universidad de Santiago de Chile.
 - **Repositorio:** https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo
-- **Estado actual:** T02 pendiente de revisión. La especificación funcional y los 16 casos oficiales están preparados. La implementación y la ejecución de las pruebas siguen pendientes.
+- **Estado actual:** T03 completada. Bryan Alcarruz aprobó el diseño técnico el 15 de diciembre de 2026. La implementación y la ejecución de los 16 casos oficiales siguen pendientes.
 
 ## Objetivo
 
@@ -21,13 +21,10 @@ El estudiante debe comprender y poder explicar todo el código en una defensa or
 
 ## Metodología
 
-Se utilizará Spec Driven Development (SDD). La especificación, la planificación,
-las decisiones técnicas y la revisión conceptual se trabajarán principalmente
-en un proyecto separado de ChatGPT. Codex se utilizará sobre el repositorio local
-para implementar tareas específicas aprobadas, revisar código y ejecutar pruebas.
-
-El plan técnico de `specs/spec.md` sigue pendiente de elaboración y aprobación.
-El uso de IA se documentará en `docs/IA.md` mediante registros reales.
+El proyecto sigue Spec Driven Design (SDD). La [especificación](specs/spec.md)
+reúne los requisitos, el plan técnico aprobado y las tareas T01 a T13 con
+sus criterios de finalización. El estudiante revisa el diseño antes de programar
+y registra el uso de ChatGPT y Codex en la [bitácora de IA](docs/IA.md).
 
 ## Estructura del repositorio
 
@@ -39,9 +36,9 @@ CalculadoraRPN_EdeCo/
 ├── src/
 │   └── .gitkeep              # Conserva el directorio hasta implementar rpn.asm
 ├── docs/
-│   └── IA.md                 # Primera entrada en borrador y reflexión pendiente
+│   └── IA.md                 # Dos entradas en borrador y reflexión pendiente
 ├── specs/
-│   └── spec.md               # Especificación en revisión, plan pendiente y tareas
+│   └── spec.md               # Requisitos, plan técnico aprobado y tareas
 └── tests/
     ├── casos.md              # 16 casos obligatorios pendientes de ejecución
     └── evidencias/
@@ -61,11 +58,16 @@ Pendientes de definir a partir de la especificación aprobada.
 
 ## Mapa de memoria
 
-Pendiente de elaboración y aprobación en el plan técnico.
+El [mapa de memoria](specs/spec.md#22-mapa-de-memoria) reserva espacio para
+64 operandos en el segmento de datos. El stack del sistema conserva los
+registros y las direcciones de retorno.
 
 ## Tabla de saltos
 
-Pendiente de documentar conforme al plan técnico aprobado.
+El [diseño aprobado](specs/spec.md#24-tabla-de-saltos) usa 96 entradas
+inicializadas al comenzar la sesión. Cada operador ocupa la posición
+`ASCII − 32`. Tras validar el índice, se carga la dirección con `lw` y se
+salta con `jr`.
 
 ## Limitaciones
 
@@ -73,4 +75,4 @@ Pendientes de definir y verificar. No hay funcionalidades implementadas.
 
 ## Extensiones
 
-Pendientes de evaluación y aprobación; fuera del alcance de la inicialización.
+T11 es opcional. No se han seleccionado extensiones.

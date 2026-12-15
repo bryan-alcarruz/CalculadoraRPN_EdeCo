@@ -14,6 +14,20 @@
 | Verificación | Codex comprobó los ocho archivos y la sincronización de `main` con `origin/main` tras publicar `cba45d8`. No había programa que ejecutar en MARS. La revisión del estudiante está pendiente. |
 | Error de IA detectado y corrección | Pendiente de revisión por el estudiante. |
 
+## Entrada 2. Diseño técnico y planificación de T03 (borrador)
+
+| Campo | Registro |
+| --- | --- |
+| Fecha | 15 de diciembre de 2026 |
+| Herramienta | Codex |
+| Objetivo | Preparar un diseño sencillo de explicar en la defensa oral antes de escribir código MIPS32. |
+| Prompt resumido | Usar la especificación de T02, los casos oficiales y el enunciado para definir memoria, contratos, registros, tabla de saltos y flujo de evaluación. Planificar T01 a T13 con Spec Driven Design. |
+| Respuesta de la IA | Codex propuso separar las dos pilas, guardar el primer operando extraído en `$s1` y devolver el carácter inválido en `$v0` cuando `$v1 = 2`. Preparó pseudocódigo, un diagrama y criterios de finalización por tarea. |
+| Decisión | Bryan Alcarruz aprobó el diseño técnico propuesto para T03 el 15 de diciembre de 2026. |
+| Justificación | Pendiente de completar por el estudiante. |
+| Verificación | Codex cotejó los contratos y los desplazamientos con el apartado 5.2 y los anexos C y D. La implementación y las pruebas en MARS siguen pendientes. |
+| Error de IA detectado y corrección | Pendiente de revisión por el estudiante. |
+
 ## Plantilla de registro
 
 Copiar este bloque para cada interacción que se documente.
