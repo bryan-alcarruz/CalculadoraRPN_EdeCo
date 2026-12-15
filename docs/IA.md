@@ -56,6 +56,20 @@
 | Verificación | Codex comprobó 146 llamadas en MARS y repitió las pruebas de T05. Los [resultados](../tests/evidencias/T06.md) incluyen memoria y registros. Las verificaciones personales del estudiante siguen pendientes. |
 | Error de IA detectado y corrección | Codex corrigió el límite del volcado temporal para incluir la última palabra de la prueba. Queda pendiente la revisión personal del estudiante. |
 
+## Entrada 5. Tabla de saltos de T07 (borrador)
+
+| Campo | Registro |
+| --- | --- |
+| Fecha | 15 de diciembre de 2026 |
+| Herramienta | Codex |
+| Objetivo | Verificar la selección de operadores antes de implementar la evaluación RPN. |
+| Prompt resumido | Seguir RF7, el diseño de T03 y el Anexo C. Inicializar 96 entradas, validar el índice y despachar con `lw` y `jr` sin alterar la salida de T05. |
+| Respuesta de la IA | Codex incorporó `init_tabla` y un bloque de despacho con cinco destinos provisionales. Cada destino escribe una marca en `$t3` para identificar el salto durante las pruebas. |
+| Decisión | Pendiente de revisión por el estudiante. |
+| Justificación | Pendiente de completar por el estudiante. |
+| Verificación | Codex observó las 96 entradas, probó los 256 valores de un byte y repitió las pruebas de T05 y T06 en MARS. Las [evidencias de T07](../tests/evidencias/T07.md) corresponden a esas ejecuciones. La verificación personal del estudiante sigue pendiente. |
+| Error de IA detectado y corrección | Pendiente de revisión por el estudiante. |
+
 ## Plantilla de registro
 
 Copiar este bloque para cada interacción que se documente.

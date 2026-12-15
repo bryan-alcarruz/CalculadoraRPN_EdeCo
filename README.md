@@ -5,7 +5,7 @@
 - **Asignatura:** Estructura de Computadores.
 - **Universidad:** Universidad de Santiago de Chile.
 - **Repositorio:** https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo
-- **Estado actual:** T06 completada. Se verificaron `push` y `pop` en MARS 4.5. La consola conserva el diagnóstico de T05. La evaluación RPN y los 16 casos oficiales siguen pendientes.
+- **Estado actual:** T07 completada. MARS 4.5 confirmó el despacho por tabla de saltos. La consola conserva el diagnóstico de T05. La evaluación RPN y los 16 casos oficiales siguen pendientes.
 
 ## Objetivo
 
@@ -34,16 +34,17 @@ CalculadoraRPN_EdeCo/
 ├── AGENTS.md                 # Instrucciones de trabajo para Codex
 ├── .gitignore                # Exclusiones del control de versiones
 ├── src/
-│   └── rpn.asm               # Lectura, conversión ASCII y pila de operandos
+│   └── rpn.asm               # Lectura, conversión, pila y tabla de saltos
 ├── docs/
-│   └── IA.md                 # Cuatro entradas en borrador y reflexión pendiente
+│   └── IA.md                 # Cinco entradas en borrador y reflexión pendiente
 ├── specs/
 │   └── spec.md               # Requisitos, plan técnico aprobado y tareas
 └── tests/
     ├── casos.md              # 16 casos obligatorios pendientes de ejecución
     └── evidencias/
         ├── T05.md            # Pruebas de lectura, conversión y registros
-        └── T06.md            # Pruebas de pila, memoria y regresión de T05
+        ├── T06.md            # Pruebas de pila, memoria y regresión de T05
+        └── T07.md            # Destinos, límites y regresiones de T05 y T06
 ```
 
 ## Instrucciones de ejecución
@@ -126,17 +127,25 @@ procedimientos desde un programa temporal.
 
 ## Tabla de saltos
 
-El [diseño aprobado](specs/spec.md#24-tabla-de-saltos) usa 96 entradas
-inicializadas al comenzar la sesión. Cada operador ocupa la posición
-`ASCII − 32`. Tras validar el índice, se carga la dirección con `lw` y se
-salta con `jr`.
+Al comenzar la sesión, `main` llama una vez a `init_tabla`. Este procedimiento
+llena las 96 entradas con la dirección de `op_invalido` y reemplaza cuatro
+por los destinos de `*`, `+`, `-` y `/`. Las 96 palabras ocupan 384 bytes.
+
+Para `+`, el índice es `43 − 32 = 11`. Tras comprobar que está entre 0 y 95,
+se multiplica por cuatro. En `jump_table + 44`, `lw` lee la dirección de
+`op_suma` y `jr` salta a ella sin cambiar `$ra`.
+
+En T07 se prueba el despacho cuando el primer token es un operador.
+Los cinco destinos provisionales dejan marcas distintas en `$t3` y vuelven
+al diagnóstico de T05. Las [pruebas de T07](tests/evidencias/T07.md) muestran
+cómo consultar la marca en MARS. En T08 los bloques pasarán a `evaluar`.
 
 ## Limitaciones
 
-La consola solo convierte el primer número decimal tras los espacios iniciales.
-Supone entradas numéricas válidas entre 0 y 2147483647. Todavía no llama
-a la pila ni usa la tabla de saltos. Antes de llamar a `push` debe haber
-menos de 64 elementos, según el alcance obligatorio.
+La consola solo examina el primer token tras los espacios iniciales.
+Supone entradas numéricas válidas entre 0 y 2147483647. Todavía no usa
+la pila para calcular resultados. Antes de llamar a `push` debe haber menos
+de 64 elementos, según el alcance obligatorio.
 
 ## Extensiones
 
