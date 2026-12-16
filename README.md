@@ -1,114 +1,82 @@
-# PEP 3 — Calculadora RPN
+# Calculadora RPN en MIPS32
 
-- **Autor:** Bryan Alcarruz.
-- **Usuario de GitHub:** [bryan-alcarruz](https://github.com/bryan-alcarruz).
-- **Asignatura:** Estructura de Computadores.
-- **Universidad:** Universidad de Santiago de Chile.
-- **Repositorio:** https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo
-- **Estado actual:** T11 completada. Las cinco extensiones se verificaron en MARS 4.5. Se repitieron los [16 casos oficiales](tests/casos.md) después de cada grupo sin diferencias. Ver la [validación de la base](tests/evidencias/T10.md) y las [pruebas incrementales](tests/evidencias/T11.md).
+**Bryan Alcarruz** · [bryan-alcarruz](https://github.com/bryan-alcarruz)
 
-## Objetivo
+Estructura de Computadores · Universidad de Santiago de Chile · PEP 3
 
-Desarrollar un proyecto universitario individual: una calculadora interactiva en
-notación polaca inversa (RPN), utilizando ensamblador MIPS32 y el simulador MARS 4.5.
-El estudiante debe comprender y poder explicar todo el código en una defensa oral.
+[CalculadoraRPN_EdeCo](https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo)
+evalúa expresiones enteras en la consola de MARS 4.5. En notación polaca
+inversa (RPN), los operandos van antes del operador. Por ejemplo,
+`3 4 + 2 *` calcula (3 + 4) × 2 y produce 14.
 
-## Tecnologías
+[Programa](src/rpn.asm) · [Especificación y diseño](specs/spec.md) ·
+[Pruebas](tests/casos.md) · [Bitácora de IA](docs/IA.md) ·
+[Guía de defensa](docs/guia-defensa.md)
 
-- Ensamblador MIPS32.
-- Simulador MARS 4.5.
-- Git para el control de versiones.
+## Ejecución en MARS 4.5
 
-## Metodología
+Se necesita Java y el [JAR de MARS 4.5](https://dpetersanderson.github.io/download.html).
+El JAR se guarda fuera del repositorio. Todo el programa está en `src/rpn.asm`.
 
-El proyecto sigue Spec Driven Design (SDD). La [especificación](specs/spec.md)
-reúne los requisitos, el plan técnico aprobado y las tareas T01 a T13 con
-sus criterios de finalización. El estudiante revisa el diseño antes de programar
-y registra el uso de ChatGPT y Codex en la [bitácora de IA](docs/IA.md).
-
-## Estructura del repositorio
-
-```text
-CalculadoraRPN_EdeCo/
-├── README.md                 # Presentación y guía del proyecto
-├── AGENTS.md                 # Instrucciones de trabajo para Codex
-├── .gitignore                # Exclusiones del control de versiones
-├── src/
-│   └── rpn.asm               # Calculadora RPN interactiva en MIPS32
-├── docs/
-│   └── IA.md                 # Nueve entradas en borrador y reflexión pendiente
-├── specs/
-│   └── spec.md               # Requisitos, plan técnico aprobado y tareas
-└── tests/
-    ├── casos.md              # Salidas de los casos obligatorios y adicionales
-    └── evidencias/
-        ├── T05.md            # Pruebas de lectura, conversión y registros
-        ├── T06.md            # Pruebas de pila, memoria y regresión de T05
-        ├── T07.md            # Destinos, límites y regresiones de T05 y T06
-        ├── T08.md            # Evaluación, registros y regresiones de T05 a T07
-        ├── T09.md            # Mensajes de error, recuperación y registros
-        ├── T10.md            # Validación de la versión base y revisión de la rúbrica
-        └── T11.md            # Extensiones, límites y pruebas de regresión
-```
-
-## Instrucciones de ejecución
-
-### Calculadora interactiva
-
-Desde la raíz del repositorio, con las variables `$javaMARS` y `$jarMARS`
-definidas en T04, ejecutar en PowerShell
-
-```powershell
-& $javaMARS -jar $jarMARS nc ae1 se2 src/rpn.asm
-```
-
-Escribir una expresión tras el prompt `RPN> ` y pulsar Enter. Separar los
-números y operadores con espacios. Cada línea empieza con la pila vacía,
-incluso después de un error. Para terminar, escribir solo `q` y pulsar Enter.
+1. Abrir MARS con `java -jar Mars4_5.jar` desde la carpeta del JAR, si Java
+   está en el PATH. Para el entorno local de PowerShell, ver más abajo.
+2. En **File → Open**, abrir `src/rpn.asm`. Usar la configuración predeterminada
+   con pseudoinstrucciones permitidas y saltos retardados desactivados.
+3. Ensamblar con **Run → Assemble** (F3) y ejecutar con **Run → Go** (F5).
+4. En **Run I/O**, escribir una expresión por línea y pulsar Enter. Se admiten
+   espacios iniciales, finales y repetidos. Cada línea empieza con la pila vacía.
+5. Escribir únicamente `q` para salir. Los errores permiten continuar en la misma sesión.
 
 ### T04. Comprobación del entorno en PowerShell
 
-El 15 de diciembre de 2026, `java -version` no encontró Java en el PATH de
-Windows x64. Se usó el ejecutable de la extensión Java de Red Hat para VS Code
-por su ruta completa. La ruta depende de la versión de la extensión y puede
-cambiar al actualizarla. No se instaló un JDK ni se modificó el PATH.
-
-Se descargó [MARS 4.5 desde el sitio de los autores](https://dpetersanderson.github.io/download.html)
-y se guardó el ejemplo `hola.asm` del Anexo A.3 junto al JAR, fuera del
-repositorio. Estos comandos reproducen la prueba con los archivos ya guardados.
+Desde la raíz del repositorio, ajustar las dos rutas a la instalación local.
+Estas son las usadas en Windows con Temurin 25.0.5.1, incluido en la extensión
+Java de VS Code. Si Java está en el PATH, se puede usar `$javaMARS = 'java'`.
 
 ```powershell
 $javaMARS = Join-Path $env:USERPROFILE '.vscode\extensions\redhat.java-1.59.0-win32-x64\jre\25.0.5.1-win32-x86_64\bin\java.exe'
 $carpetaMARS = Join-Path $env:USERPROFILE 'MARS'
 $jarMARS = Join-Path $carpetaMARS 'Mars4_5.jar'
-$ejemploMARS = Join-Path $carpetaMARS 'hola.asm'
 
 & $javaMARS -version
 & $javaMARS -jar $jarMARS h
-& $javaMARS -jar $jarMARS nc a ae1 $ejemploMARS
-$LASTEXITCODE
-& $javaMARS -jar $jarMARS nc ae1 se2 $ejemploMARS
-$LASTEXITCODE
+& $javaMARS -jar $jarMARS nc ae1 se2 a src/rpn.asm
+& $javaMARS -jar $jarMARS nc ae1 se2 src/rpn.asm
 ```
 
-| Comprobación | Resultado observado |
-| --- | --- |
-| Java por ruta directa | Eclipse Temurin OpenJDK 25.0.5.1 LTS, 64 bits. |
-| Ayuda del simulador (`h`) | MARS 4.5 reconoció las opciones de terminal. |
-| Solo ensamblado (`a`) | Código de salida 0. |
-| Ensamblado y ejecución | Se imprimió `Hola MARS!` y el proceso terminó con código 0. |
-
-Según la [ayuda de MARS](https://dpetersanderson.github.io/Help/MarsHelpCommand.html),
-`nc` omite el encabezado, `ae1` devuelve 1 si falla el ensamblado y `se2`
-devuelve 2 si falla la simulación. Se mantuvo la configuración predeterminada
-del simulador. En el entorno restringido, Java mostró advertencias de acceso
-al registro de preferencias de Windows. No impidieron la ejecución.
+El primer comando sobre el fuente solo ensambla (`a`). El segundo también
+ejecuta. `nc` omite el encabezado y `ae1` y `se2` permiten distinguir fallos
+de ensamblado y simulación. Consultar `$LASTEXITCODE` después de cada comando.
+En T04 se verificó el entorno con `hola.asm` del Anexo A. En T12, Codex
+comprobó por terminal el programa de T11. Ambos comandos sobre el fuente
+terminaron con código 0. Los pasos de la interfaz siguen el Anexo A.
 
 ## Ejemplos
 
-Con `3 4 +` se obtiene `Resultado: 7`. En esta sesión real de T10 se enviaron
-`3 4 +x`, `2 9 - 3 /` y `q`, una entrada por línea. Al redirigir la entrada,
-MARS imprimió los prompts y las respuestas sin repetir lo escrito.
+Sesión real de MARS 4.5. Para reproducirla en PowerShell con las variables
+anteriores, enviar las entradas por la tubería. La salida conserva el prompt
+`RPN> ` y omite el eco de las entradas.
+
+```powershell
+'3 4 +', '5 1 2 + 4 * + 3 -', '-7 2 *', '3 8 s -', '-17 5 %', '7 0 /', '3 4 #', '7 d +', 'q' |
+    & $javaMARS -jar $jarMARS nc ae1 se2 src/rpn.asm
+```
+
+```text
+RPN> Resultado: 7
+RPN> Resultado: 14
+RPN> Resultado: -14
+RPN> Resultado: 5
+RPN> Resultado: -2
+RPN> Error: division por cero
+RPN> Error: operador invalido '#'
+RPN> Resultado: 14
+RPN> Fin del programa.
+```
+
+En una segunda sesión se enviaron `3 4 +x`, `2 9 - 3 /` y `q`. El primer
+mensaje identifica el carácter inicial del token inválido. En la línea
+siguiente, la resta da −7 y la división entre 3 trunca hacia cero.
 
 ```text
 RPN> Error: operador invalido '+'
@@ -116,66 +84,80 @@ RPN> Resultado: -2
 RPN> Fin del programa.
 ```
 
-El token `+x` tiene dos caracteres. La siguiente expresión empieza con la pila
-vacía, calcula 2 − 9 y divide −7 entre 3 con truncamiento hacia cero.
+## Operadores y literales
+
+Un número puede llevar un signo menos unido al primer dígito. En `7 -2 -`,
+el segundo token es −2 y el tercero indica una resta. El resultado es 9.
+Con dos operandos, `b` es el tope y sale antes que `a`.
+
+| Token | Operandos | Acción | Ejemplo | Resultado |
+| --- | ---: | --- | --- | ---: |
+| `+` | 2 | Suma | `3 4 +` | 7 |
+| `-` | 2 | Resta `a − b` | `4 9 -` | −5 |
+| `*` | 2 | Multiplicación | `-7 2 *` | −14 |
+| `/` | 2 | Cociente entero hacia cero | `-7 2 /` | −3 |
+| `%` | 2 | Resto con el signo de a si es distinto de cero | `-17 5 %` | −2 |
+| `&` | 2 | AND bit a bit | `12 10 &` | 8 |
+| `\|` | 2 | OR bit a bit | `12 10 \|` | 14 |
+| `~` | 1 | Complemento de los 32 bits | `5 ~` | −6 |
+| `n` | 1 | Cambio de signo | `5 n` | −5 |
+| `d` | 1 | Duplica el tope | `7 d +` | 14 |
+| `s` | 2 | Intercambia los dos valores superiores | `3 8 s -` | 5 |
+
+Las cinco extensiones son AND y OR, resto, operadores unarios, operaciones
+de pila y literales negativos. Las protecciones de capacidad y rango son
+parciales y no se cuentan como otra extensión.
 
 ## Mapa de memoria
 
-En `.data`, `buffer` ocupa 128 bytes, `pila_rpn` reserva 256 bytes para
-64 enteros y `cantidad` ocupa 4 bytes. Después vienen los 384 bytes de
-`jump_table` y los mensajes terminados en cero. El [mapa detallado](specs/spec.md#22-mapa-de-memoria)
-indica los desplazamientos. En el stack del sistema, `main` y `evaluar`
-reservan 16 bytes cada uno para conservar `$s0`, `$s1` y `$ra`. En `evaluar`,
-la última palabra del marco guarda también `$s2` para el intercambio de valores.
+Los desplazamientos de `.data` se miden en bytes desde `buffer`.
 
-### T06. Pila de operandos
+| Zona | Inicio | Tamaño | Uso |
+| --- | ---: | ---: | --- |
+| `buffer` | 0 | 128 | Línea de entrada y terminador nulo. |
+| `pila_rpn` | 128 | 256 | 64 enteros de cuatro bytes. |
+| `cantidad` | 384 | 4 | Número de valores activos. |
+| `jump_table` | 388 | 384 | 96 direcciones de código. |
+| Mensajes | 772 | Variable | Cadenas terminadas en cero para la consola. |
 
-`cantidad` indica cuántos enteros están activos. Si hay tres, ocupan los
-índices 0, 1 y 2. El siguiente `push` escribe en el índice 3 y aumenta el
-contador. Un `pop` con tres elementos reduce primero el contador a 2 y lee
-el índice 2. Cada índice se multiplica por cuatro para obtener el desplazamiento
-en bytes. Si la pila está vacía, `pop` devuelve `$v1 = 1` sin cambiarla.
+La pila de operandos crece en `.data`. Para `n = cantidad`, `push` escribe en
+el índice `n` y luego incrementa el contador. `pop` lo decrementa antes de leer
+y comprueba primero que haya un valor disponible.
 
-Las [pruebas de T06](tests/evidencias/T06.md) llamaron directamente a ambos
-procedimientos desde un programa temporal.
+El stack del sistema guarda registros. Cada marco ocupa 16 bytes y sus
+desplazamientos se miden desde el `$sp` de ese procedimiento.
+
+| Marco | +0 | +4 | +8 | +12 |
+| --- | --- | --- | --- | --- |
+| `main` | `$s0` | `$s1` | `$ra` | Relleno |
+| `evaluar` | `$s0` | `$s1` | `$ra` | `$s2` |
+
+El máximo simultáneo es 32 bytes. Los cuatro procedimientos hoja no mueven
+`$sp`. El epílogo común de `evaluar` restaura su marco también al informar errores.
 
 ## Tabla de saltos
 
-Al comenzar la sesión, `main` llama una vez a `init_tabla`. Este procedimiento
-llena las 96 entradas con la dirección de `op_invalido` y reemplaza once
-por los destinos de los cuatro operadores originales y los siete nuevos.
-Las 96 palabras ocupan 384 bytes. Quedan 85 entradas de operador inválido.
+`main` llama una vez a `init_tabla`. Esta rutina llena 96 entradas con la
+dirección de `op_invalido` y reemplaza 11. Quedan 85 destinos de error.
+Para un operador de un carácter, `evaluar` calcula `i = ASCII − 32` y valida
+`0 ≤ i < 96`. Un desplazamiento de dos bits multiplica el índice por cuatro.
 
-Para `+`, el índice es `43 − 32 = 11`. Tras comprobar que está entre 0 y 95,
-se multiplica por cuatro. En `jump_table + 44`, `lw` lee la dirección de
-`op_suma` y `jr` salta a ella sin cambiar `$ra`.
-
-Los destinos son bloques internos de `evaluar`. Cada uno comprueba cuántos
-valores necesita antes de retirarlos. Un operador aritmético binario extrae
-primero `b` y luego `a`, y apila `a op b`. Al terminar la línea debe quedar
-un único resultado.
-
-## Extensiones
-
-| Grupo | Comportamiento | Ejemplo y resultado |
-| --- | --- | --- |
-| AND y OR | Combinan los 32 bits de dos enteros. | `12 10 &` da 8 y `12 10 \|` da 14. |
-| Resto | `%` conserva el signo del dividendo cuando el resto es distinto de cero. | `-17 5 %` da −2. |
-| Unarios | `~` invierte los bits y `n` cambia el signo. | `5 ~` da −6 y `5 n` da −5. |
-| Pila | `d` duplica el tope y `s` intercambia los dos últimos valores. | `7 d +` da 14 y `3 8 s -` da 5. |
-| Literales negativos | El signo va unido al primer dígito. Un `-` aislado sigue siendo resta. | `-7 2 *` da −14 y `7 -2 -` da 9. |
-
-Tanto `%` como `/` rechazan el divisor cero. Para `%` con divisor −1 el
-resto es siempre cero, incluso si el dividendo es −2147483648.
+Para `+`, ASCII 43 da el índice 11. `lw` lee la dirección de `op_suma` en
+`jump_table + 44` y `jr` salta a ese bloque de `evaluar` sin sustituir `$ra`.
+La [tabla completa](specs/spec.md#24-tabla-de-saltos) incluye los once destinos.
 
 ## Limitaciones
 
-El búfer tiene 128 bytes, incluido el terminador nulo. Usar líneas no vacías,
-espacios ASCII y números decimales bien formados. La pila admite 64 valores.
-Si no hay espacio se informa `Error: desbordamiento de pila`. Un literal fuera
-de −2147483648 a 2147483647 produce `Error: numero invalido`. Estas dos
-protecciones son parciales y no se cuentan como otra extensión.
-
-Los resultados intermedios y finales deben caber en 32 bits con signo.
-No se detecta el desbordamiento aritmético general. Esto incluye sumas,
-restas o productos fuera de rango, `-2147483648 n` y `-2147483648 -1 /`.
+- Cada línea admite hasta 127 caracteres ASCII más el terminador nulo.
+  El separador es el espacio. Se suponen líneas no vacías y números bien
+  formados. No se comprueba toda la sintaxis de un token que empieza con un dígito.
+- Los literales admitidos van de −2147483648 a 2147483647. La pila admite
+  64 valores. Al exceder estos límites se informa `Error: numero invalido`
+  o `Error: desbordamiento de pila`, respectivamente.
+- Los resultados deben caber en 32 bits con signo. No hay detección general
+  de desbordamiento en sumas, restas, productos, `-2147483648 n` ni
+  `-2147483648 -1 /`. Para `%` con divisor −1 el programa devuelve cero sin dividir.
+  Tanto `/` como `%` rechazan el divisor cero.
+- Una expresión válida deja un único valor. Los [casos de prueba](tests/casos.md)
+  muestran los mensajes exactos. Las evidencias separan la
+  [base obligatoria](tests/evidencias/T10.md) de las [extensiones](tests/evidencias/T11.md).
