@@ -1,8 +1,9 @@
 # Casos de prueba
 
-Los 16 casos siguen el orden del apartado 6 del enunciado. Completar la salida
-obtenida solo después de ejecutar cada caso en MARS. Las capturas opcionales
-se guardan en `tests/evidencias/`.
+El 15 de diciembre de 2026, Codex ejecutó los 16 casos del apartado 6 del
+enunciado en orden, en una misma sesión de MARS 4.5. Las salidas coincidieron
+con las ya registradas. La [validación de T10](evidencias/T10.md) incluye
+la comparación exacta de la consola. Aquí se omite el prompt `RPN> `.
 
 ## Casos obligatorios
 
@@ -32,6 +33,8 @@ El caso 10 conserva los espacios reales. Su representación visible es
 
 En [T09](evidencias/T09.md) se repitió `3 4 #` y se añadió `3 4 +x` para
 comprobar qué carácter se informa cuando los dos caracteres son distintos.
+En T10 se repitió `3 4 +x` y se comprobó la división negativa inmediatamente
+después, antes de cerrar la sesión con `q`.
 
 | Entrada | Salida esperada | Salida obtenida |
 | --- | --- | --- |
@@ -43,3 +46,4 @@ comprobar qué carácter se informa cuando los dos caracteres son distintos.
 | `8 3 3 - /` | `Error: division por cero` | `Error: division por cero` |
 | `3 4 5 +` | `Error: expresion incompleta` | `Error: expresion incompleta` |
 | `3 4 +x` | `Error: operador invalido '+'` | `Error: operador invalido '+'` |
+| `2 9 - 3 /` | `Resultado: -2` | `Resultado: -2` |

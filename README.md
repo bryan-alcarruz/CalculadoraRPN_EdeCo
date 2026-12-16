@@ -5,7 +5,7 @@
 - **Asignatura:** Estructura de Computadores.
 - **Universidad:** Universidad de Santiago de Chile.
 - **Repositorio:** https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo
-- **Estado actual:** T09 completada. En MARS 4.5 coincidieron las salidas de los [16 casos oficiales](tests/casos.md). Se verificaron los [cuatro errores obligatorios y la recuperación](tests/evidencias/T09.md) en la misma sesión. T10 sigue pendiente.
+- **Estado actual:** T10 completada. La versión base superó los [16 casos oficiales](tests/casos.md) en una sola sesión de MARS 4.5. La [validación integral](tests/evidencias/T10.md) reúne las comprobaciones y los pendientes de entrega.
 
 ## Objetivo
 
@@ -36,7 +36,7 @@ CalculadoraRPN_EdeCo/
 ├── src/
 │   └── rpn.asm               # Calculadora RPN interactiva en MIPS32
 ├── docs/
-│   └── IA.md                 # Siete entradas en borrador y reflexión pendiente
+│   └── IA.md                 # Ocho entradas en borrador y reflexión pendiente
 ├── specs/
 │   └── spec.md               # Requisitos, plan técnico aprobado y tareas
 └── tests/
@@ -46,7 +46,8 @@ CalculadoraRPN_EdeCo/
         ├── T06.md            # Pruebas de pila, memoria y regresión de T05
         ├── T07.md            # Destinos, límites y regresiones de T05 y T06
         ├── T08.md            # Evaluación, registros y regresiones de T05 a T07
-        └── T09.md            # Mensajes de error, recuperación y registros
+        ├── T09.md            # Mensajes de error, recuperación y registros
+        └── T10.md            # Validación de la versión base y revisión de la rúbrica
 ```
 
 ## Instrucciones de ejecución
@@ -104,16 +105,26 @@ al registro de preferencias de Windows. No impidieron la ejecución.
 
 ## Ejemplos
 
-Con `3 4 +` se obtiene `Resultado: 7`. En `2 9 - 3 /`, la resta produce
-−7 y la división entre 3 trunca hacia cero, por lo que se imprime
-`Resultado: -2`. La [sesión de T08](tests/evidencias/T08.md) también muestra
-cómo continúa el programa después de una división por cero.
+Con `3 4 +` se obtiene `Resultado: 7`. En esta sesión real de T10 se enviaron
+`3 4 +x`, `2 9 - 3 /` y `q`, una entrada por línea. Al redirigir la entrada,
+MARS imprimió los prompts y las respuestas sin repetir lo escrito.
+
+```text
+RPN> Error: operador invalido '+'
+RPN> Resultado: -2
+RPN> Fin del programa.
+```
+
+El token `+x` tiene dos caracteres. La siguiente expresión empieza con la pila
+vacía, calcula 2 − 9 y divide −7 entre 3 con truncamiento hacia cero.
 
 ## Mapa de memoria
 
-El [mapa de memoria](specs/spec.md#22-mapa-de-memoria) reserva espacio para
-64 operandos en el segmento de datos. El stack del sistema conserva los
-registros y las direcciones de retorno.
+En `.data`, `buffer` ocupa 128 bytes, `pila_rpn` reserva 256 bytes para
+64 enteros y `cantidad` ocupa 4 bytes. Después vienen los 384 bytes de
+`jump_table` y los mensajes terminados en cero. El [mapa detallado](specs/spec.md#22-mapa-de-memoria)
+indica los desplazamientos. En el stack del sistema, `main` y `evaluar`
+reservan 16 bytes cada uno para conservar `$s0`, `$s1` y `$ra`.
 
 ### T06. Pila de operandos
 
@@ -145,6 +156,8 @@ Al terminar la línea debe quedar un único resultado.
 El búfer tiene 128 bytes, incluido el terminador nulo. El alcance obligatorio
 supone líneas no vacías, números bien formados entre 0 y 2147483647, hasta
 64 operandos simultáneos y operaciones sin desbordamiento de 32 bits con signo.
+El separador es el espacio ASCII. Los resultados pueden ser negativos.
+La versión base no detecta desbordamientos ni valida números mal formados.
 
 ## Extensiones
 

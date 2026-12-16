@@ -98,6 +98,20 @@
 | Verificación | Codex verificó los 11 pares solicitados, la prueba adicional con `+x` y el cierre con `q`. Ver [evidencias de T09](../tests/evidencias/T09.md). La comprobación personal del estudiante sigue pendiente. |
 | Error de IA detectado y corrección | Codex no encontró discrepancias funcionales en los errores obligatorios. La revisión personal queda pendiente. |
 
+## Entrada 8. Validación integral de T10 (borrador)
+
+| Campo | Registro |
+| --- | --- |
+| Fecha | 15 de diciembre de 2026 |
+| Herramienta | Codex |
+| Objetivo | Validar la versión base y distinguir las pruebas técnicas de los requisitos de entrega pendientes. |
+| Prompt resumido | Ejecutar los 16 casos juntos, contrastar las salidas con el enunciado y revisar RF1 a RF8, los contratos de T03, las evidencias de T05 a T09 y la rúbrica. Conservar el código que funciona. |
+| Respuesta de la IA | Codex contrastó la salida con la tabla del PDF, observó los retornos y saltos en MARS y documentó los pendientes de entrega. Conservó `src/rpn.asm` y añadió al README una sesión real y el resumen de memoria. |
+| Decisión | Pendiente de revisión por el estudiante. |
+| Justificación | Pendiente de completar por el estudiante. |
+| Verificación | Codex comprobó los 364 bytes de la sesión oficial y repitió la prueba con observación de registros. Ver [evidencias de T10](../tests/evidencias/T10.md). La verificación personal queda pendiente. |
+| Error de IA detectado y corrección | Codex fijó un límite de 50 000 instrucciones insuficiente para la serie adicional de 131 líneas. Codex detectó el corte y repitió la serie sin ese límite. La corrección corresponde a la prueba y fue realizada por Codex. |
+
 ## Plantilla de registro
 
 Copiar este bloque para cada interacción que se documente.
