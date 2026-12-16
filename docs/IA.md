@@ -112,6 +112,20 @@
 | Verificación | Codex comprobó los 364 bytes de la sesión oficial y repitió la prueba con observación de registros. Ver [evidencias de T10](../tests/evidencias/T10.md). La verificación personal queda pendiente. |
 | Error de IA detectado y corrección | Codex fijó un límite de 50 000 instrucciones insuficiente para la serie adicional de 131 líneas. Codex detectó el corte y repitió la serie sin ese límite. La corrección corresponde a la prueba y fue realizada por Codex. |
 
+## Entrada 9. Extensiones de T11 (borrador)
+
+| Campo | Registro |
+| --- | --- |
+| Fecha | 15 de diciembre de 2026 |
+| Herramienta | Codex |
+| Objetivo | Incorporar cinco grupos opcionales sin alterar las salidas obligatorias. |
+| Prompt resumido | Planificar primero en la especificación. Tras la aprobación, implementar T11.1 a T11.5 en orden, comprobar límites, conservar el contrato original de conversión y repetir los casos oficiales y adicionales después de cada grupo. |
+| Respuesta de la IA | Codex incorporó siete destinos a la tabla y amplió el reconocimiento de literales. Documentó los códigos 5 y 6 como protecciones parciales y mantuvo los marcos de 16 bytes. |
+| Decisión | El estudiante aprobó la propuesta técnica, los cinco grupos, el uso de `$s2`, las protecciones, el caso especial de resto con divisor −1 y las pruebas incrementales. La revisión del código terminado queda pendiente. |
+| Justificación | Pendiente de completar por el estudiante. |
+| Verificación | Codex ejecutó cinco rondas de los 16 casos oficiales, las pruebas acumuladas y las comprobaciones internas de [T11](../tests/evidencias/T11.md). La verificación personal del estudiante queda pendiente. |
+| Error de IA detectado y corrección | En T11.3, el observador temporal de Codex buscaba la última carga antes de `op_suma`, que ya no era el primer destino. Codex limitó la búsqueda al despacho y repitió la comprobación. El ajuste afectó solo a la prueba. |
+
 ## Plantilla de registro
 
 Copiar este bloque para cada interacción que se documente.

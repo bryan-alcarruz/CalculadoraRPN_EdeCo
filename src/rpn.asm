@@ -1,5 +1,5 @@
 # PEP 3 - Calculadora RPN | Bryan Alcarruz
-# T08: evaluacion de expresiones enteras con tabla de saltos.
+# T11: calculadora de enteros de 32 bits con tabla de saltos.
 
 .data
 .align 2
@@ -16,6 +16,8 @@ msg_operador:   .asciiz "Error: operador invalido '"
 fin_operador:   .asciiz "'\n"
 msg_division:   .asciiz "Error: division por cero\n"
 msg_incompleta: .asciiz "Error: expresion incompleta\n"
+msg_llena:      .asciiz "Error: desbordamiento de pila\n"
+msg_numero:     .asciiz "Error: numero invalido\n"
 
 .text
 .globl main
@@ -62,6 +64,10 @@ procesar_linea:
     beq   $s1, 1, imprimir_mensaje
     la    $a0, msg_division
     beq   $s1, 3, imprimir_mensaje
+    la    $a0, msg_llena
+    beq   $s1, 5, imprimir_mensaje
+    la    $a0, msg_numero
+    beq   $s1, 6, imprimir_mensaje
     la    $a0, msg_incompleta
 
 imprimir_mensaje:
@@ -106,14 +112,16 @@ terminar:
 # Proposito: evaluar una expresion RPN sin realizar entrada ni salida.
 # Entrada: $a0 apunta a la cadena terminada en LF o NUL.
 # Salidas: $v1 = 0 con resultado en $v0, o error 1 (faltan operandos),
-# 2 (operador invalido, caracter en $v0), 3 (division por cero) o 4 (sobran).
-# Modifica: $a0, $v0, $v1, $t0-$t2, $s0, $s1, $ra, $sp, HI/LO y pila RPN.
-# Preserva: $s0, $s1 y $ra en un marco de 16 bytes. Salida comun.
+# 2 (operador invalido, caracter en $v0), 3 (division por cero),
+# 4 (sobran operandos), 5 (pila llena) o 6 (literal fuera de rango).
+# Modifica: $a0, $v0, $v1, $t0-$t2, $s0-$s2, $ra, $sp, HI/LO y pila RPN.
+# Preserva: $s0-$s2 y $ra en un marco de 16 bytes. Salida comun.
 evaluar:
     addiu $sp, $sp, -16
     sw    $s0, 0($sp)
     sw    $s1, 4($sp)
     sw    $ra, 8($sp)
+    sw    $s2, 12($sp)      # Segundo valor de op_swap.
     move  $s0, $a0          # Cursor de la expresion.
     sw    $zero, cantidad   # Descartar incluso los restos de una linea con error.
 
@@ -126,8 +134,28 @@ leer_token:
     bgt   $t0, '9', validar_operador
 
     move  $a0, $s0
+convertir_literal:
     jal   parse_numero
+    beqz  $v1, numero_invalido
+    lbu   $t0, 0($s0)       # Recuperar el comienzo del token tras el jal.
+    bne   $t0, '-', literal_positivo
+
+    # Un literal negativo debe terminar en espacio, LF o NUL.
+    lbu   $t1, 0($v1)
+    beqz  $t1, aplicar_signo
+    beq   $t1, 10, aplicar_signo
+    bne   $t1, 32, op_invalido
+aplicar_signo:
+    subu  $v0, $zero, $v0   # 0 - 0x80000000 representa -2147483648.
+    j     apilar_literal
+
+literal_positivo:
+    bltz  $v0, numero_invalido  # La magnitud 2147483648 solo admite signo menos.
+
+apilar_literal:
     move  $s0, $v1          # Ya apunta al separador o al fin de la linea.
+    lw    $t0, cantidad
+    bge   $t0, 64, pila_llena
     move  $a0, $v0
     jal   push
     j     leer_token
@@ -136,7 +164,15 @@ validar_operador:
     lbu   $t1, 1($s0)
     beqz  $t1, despacho
     beq   $t1, 10, despacho
-    bne   $t1, 32, op_invalido  # Rechazar tokens largos antes de retirar valores.
+    beq   $t1, 32, despacho
+
+    # Un token de varios caracteres puede empezar por un signo y un digito.
+    # La resta de un solo caracter ya siguio la ruta de la tabla.
+    bne   $t0, '-', op_invalido
+    blt   $t1, '0', op_invalido
+    bgt   $t1, '9', op_invalido
+    addiu $a0, $s0, 1       # Saltar solo el signo y conservar el cursor.
+    j     convertir_literal
 
 despacho:
     addiu $t1, $t0, -32     # Indice = ASCII - 32.
@@ -149,7 +185,45 @@ despacho:
     lw    $t2, 0($t2)       # Cargar el destino almacenado en la entrada.
     jr    $t2               # Salto indirecto sin modificar $ra.
 
-    # Bloques internos de evaluar. Con dos valores, ambos pop son seguros.
+op_dup:
+    lw    $t0, cantidad
+    beqz  $t0, pila_insuficiente
+    bge   $t0, 64, pila_llena  # Rechazar antes de retirar el tope.
+    jal   pop
+    move  $s1, $v0
+    move  $a0, $s1
+    jal   push              # Reponer el original.
+    move  $a0, $s1          # Apilar la copia por la ruta comun.
+    j     apilar_resultado
+
+op_swap:
+    lw    $t0, cantidad
+    blt   $t0, 2, pila_insuficiente
+    jal   pop
+    move  $s1, $v0          # b era el tope.
+    jal   pop
+    move  $s2, $v0          # Preservar a durante el primer push.
+    move  $a0, $s1
+    jal   push
+    move  $a0, $s2          # a queda arriba de b.
+    j     apilar_resultado
+
+    # Operadores unarios: reemplazar solo el tope.
+op_not:
+    lw    $t0, cantidad
+    beqz  $t0, pila_insuficiente
+    jal   pop
+    nor   $a0, $v0, $zero   # Complementar los 32 bits.
+    j     apilar_resultado
+
+op_neg:
+    lw    $t0, cantidad
+    beqz  $t0, pila_insuficiente
+    jal   pop
+    subu  $a0, $zero, $v0   # Cambiar el signo sin excepcion por overflow.
+    j     apilar_resultado
+
+    # Operadores binarios. Con dos valores, ambos pop son seguros.
     # El primero entrega b y el segundo sobrescribe $v0 con a.
 op_suma:
     lw    $t0, cantidad
@@ -178,6 +252,37 @@ op_mult:
     mul   $a0, $v0, $s1
     j     apilar_resultado
 
+op_and:
+    lw    $t0, cantidad
+    blt   $t0, 2, pila_insuficiente
+    jal   pop
+    move  $s1, $v0
+    jal   pop
+    and   $a0, $v0, $s1
+    j     apilar_resultado
+
+op_or:
+    lw    $t0, cantidad
+    blt   $t0, 2, pila_insuficiente
+    jal   pop
+    move  $s1, $v0
+    jal   pop
+    or    $a0, $v0, $s1
+    j     apilar_resultado
+
+op_mod:
+    lw    $t0, cantidad
+    blt   $t0, 2, pila_insuficiente
+    jal   pop
+    move  $s1, $v0
+    jal   pop
+    beqz  $s1, division_cero
+    move  $a0, $zero
+    beq   $s1, -1, apilar_resultado  # Resto cero incluso con -2147483648.
+    div   $v0, $s1
+    mfhi  $a0               # HI contiene el resto con signo.
+    j     apilar_resultado
+
 op_div:
     lw    $t0, cantidad
     blt   $t0, 2, pila_insuficiente
@@ -189,6 +294,7 @@ op_div:
     mflo  $a0               # LO contiene el cociente truncado hacia cero.
 
 apilar_resultado:
+    # Los pop liberaron espacio. op_dup ya comprobo que cabe la copia.
     jal   push
 avanzar:
     addiu $s0, $s0, 1       # Consumir un operador o un espacio.
@@ -214,10 +320,17 @@ division_cero:
     j     error_sin_valor
 expresion_incompleta:
     li    $v1, 4
+    j     error_sin_valor
+pila_llena:
+    li    $v1, 5
+    j     error_sin_valor
+numero_invalido:
+    li    $v1, 6
 error_sin_valor:
     move  $v0, $zero
 
 fin_evaluar:
+    lw    $s2, 12($sp)
     lw    $s0, 0($sp)
     lw    $s1, 4($sp)
     lw    $ra, 8($sp)
@@ -225,9 +338,10 @@ fin_evaluar:
     jr    $ra
 
 # parse_numero (hoja)
-# Proposito: convertir digitos ASCII de un entero entre 0 y 2147483647.
+# Proposito: convertir digitos ASCII en una magnitud sin signo hasta 2147483648.
 # Entrada: $a0 apunta al primer digito.
-# Salidas: $v0 contiene el valor y $v1 apunta al primer byte no decimal.
+# Salidas: $v0 contiene la magnitud y $v1 apunta al primer byte no decimal.
+# Si se supera el limite, $v1 = 0 y se ignora $v0.
 # Modifica: $v0, $v1, $t0, $t1 y $t2. No necesita marco de stack.
 parse_numero:
     move  $v0, $zero
@@ -238,6 +352,12 @@ leer_digito:
     blt   $t0, '0', fin_numero
     bgt   $t0, '9', fin_numero
     addiu $t0, $t0, -48     # ASCII de '0' = 48.
+    # Antes de multiplicar, comprobar que 10 * valor + digito <= 2147483648.
+    li    $t1, 214748364
+    bgtu  $v0, $t1, exceso_magnitud
+    bne   $v0, $t1, acumular
+    bgt   $t0, 8, exceso_magnitud
+acumular:
     sll   $t1, $v0, 3       # valor * 8
     sll   $t2, $v0, 1       # valor * 2
     addu  $v0, $t1, $t2     # valor * 10
@@ -245,8 +365,10 @@ leer_digito:
     addiu $v1, $v1, 1
     j     leer_digito
 
+exceso_magnitud:
+    move  $v1, $zero        # Direccion nula reservada para el error de rango.
 fin_numero:
-    jr    $ra               # El cursor queda sobre el separador o terminador.
+    jr    $ra
 
 # push (hoja)
 # Proposito: apilar un entero en pila_rpn. Requiere cantidad < 64.
@@ -310,4 +432,18 @@ llenar_tabla:
     sw    $t1, 52($t0)      # '-' = (45 - 32) * 4
     la    $t1, op_div
     sw    $t1, 60($t0)      # '/' = (47 - 32) * 4
+    la    $t1, op_and
+    sw    $t1, 24($t0)      # '&' = (38 - 32) * 4
+    la    $t1, op_or
+    sw    $t1, 368($t0)     # '|' = (124 - 32) * 4
+    la    $t1, op_mod
+    sw    $t1, 20($t0)      # '%' = (37 - 32) * 4
+    la    $t1, op_not
+    sw    $t1, 376($t0)     # '~' = (126 - 32) * 4
+    la    $t1, op_neg
+    sw    $t1, 312($t0)     # 'n' = (110 - 32) * 4
+    la    $t1, op_dup
+    sw    $t1, 272($t0)     # 'd' = (100 - 32) * 4
+    la    $t1, op_swap
+    sw    $t1, 332($t0)     # 's' = (115 - 32) * 4
     jr    $ra

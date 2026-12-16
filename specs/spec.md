@@ -13,6 +13,9 @@ Al terminar una expresión válida queda un solo valor.
 
 ### Requisitos funcionales y criterios de aceptación
 
+RF1 a RF8 y los 16 casos oficiales describen la base validada en T10.
+T11 amplía RF3 a RF8 solo en los casos indicados en su sección.
+
 | Requisito | Dado | Cuando | Entonces |
 | --- | --- | --- | --- |
 | RF1. Ciclo interactivo | Una sesión que muestra `RPN> ` (con un espacio final) | Se ingresa una línea | Tras un resultado o error se vuelve a mostrar el prompt. Solo la línea exacta `q` imprime `Fin del programa.` y termina con la syscall 10. |
@@ -79,20 +82,51 @@ representa un espacio. Las salidas obtenidas se registran en
 | 15 | `3 4 #` | `Error: operador invalido '#'` |
 | 16 | `q` | `Fin del programa.` |
 
-### Extensiones opcionales
+### T11. Cinco extensiones seleccionadas
 
-El apartado 10 propone operaciones bit a bit (`&`, `|`), resto (`%`), operadores
-unarios (`~`, `n`), operaciones de pila (`d`, `s`), literales negativos,
-errores por línea vacía, número mal formado o pila llena, detección de
-desbordamiento aritmético y un modo de pruebas automáticas. Ninguna extensión
-forma parte del alcance obligatorio. Todo operador que se agregue deberá usar
-la tabla de saltos.
+El apartado 10 permite optar a un punto por cada grupo implementado, probado
+y documentado, con un máximo de cinco. Las [salidas obtenidas](../tests/casos.md)
+se contrastaron con estos criterios de aceptación.
+
+| Grupo | Dado | Cuando | Entonces |
+| --- | --- | --- | --- |
+| T11.1 AND y OR | Dos enteros de 32 bits | Se evalúan `12 10 &` y `12 10 \|` | Se obtiene `Resultado: 8` y `Resultado: 14`, respectivamente. |
+| T11.2 Resto | Dos enteros con divisor distinto de cero | Se evalúan `17 5 %` y `0 17 - 5 %` | Se obtiene 2 y −2. El resto distinto de cero tiene el signo del dividendo. |
+| T11.2 Divisor cero | Dos operandos, con cero en el tope | Se evalúa `8 0 %` | Se informa el error 3 y se puede ingresar otra expresión. |
+| T11.3 NOT y cambio de signo | Un valor en el tope | Se evalúan `5 ~`, `5 n` y `0 n` | Se obtiene −6, −5 y 0. Cada operador reemplaza solo el tope. |
+| T11.4 Duplicar | Un valor y espacio para otro | Se evalúa `7 d +` | La pila pasa de [7] a [7, 7] y el resultado es 14. Con `7 d` quedan dos valores y corresponde el error 4. |
+| T11.4 Intercambiar | Dos valores con el tope a la derecha | Se evalúa `3 8 s -` | [3, 8] pasa a [8, 3] y la resta da 5. Los demás elementos conservan su posición. |
+| T11.5 Signo y resta | Tokens separados por espacios | Se evalúan `-7 2 *`, `7 -2 -` y `7 2 -` | Se obtiene −14, 9 y 5. Solo el menos unido a un dígito inicia un literal negativo. |
+| T11.5 Límites | Un literal decimal con signo opcional `-` | Se ingresan `-2147483648`, `2147483647` y `-0` | Se aceptan ambos extremos del intervalo y se imprime 0 para `-0`. |
+
+**Reglas comunes.** Se comprueba la cantidad antes de retirar valores.
+`&`, `|`, `%` y `s` requieren dos. `~`, `n` y `d` requieren uno. Con menos
+valores se aplica el error 1. Un token como `nn`, `--` o `-x` conserva el
+error 2 con su primer carácter. Se mantienen los cuatro mensajes originales,
+la recuperación, la línea exacta `q` y la exigencia de un único resultado.
+
+**Dos protecciones aprobadas.** El apartado 10 da los textos
+de estos errores opcionales. Los códigos internos y su aplicación limitada
+a los siguientes casos son decisiones del proyecto.
+
+| Dado | Cuando | Entonces |
+| --- | --- | --- |
+| Una pila de 64 enteros | Se intenta duplicar el tope o apilar otro literal | Código 5, `Error: desbordamiento de pila`. Se conserva la pila sin escribir fuera de ella. |
+| Un literal fuera del rango con signo | Se ingresa `2147483648` o `-2147483649` | Código 6, `Error: numero invalido`. Se descarta la expresión sin apilar un valor truncado. |
+
+Ambas rutas vuelven al prompt. No se solicita una sexta bonificación.
+Siguen fuera del alcance los diagnósticos generales de línea vacía, números
+mal formados y desbordamiento aritmético, y el modo de pruebas integrado.
+Como en T10, se suponen resultados representables en 32 bits con signo.
+Esto excluye negar el entero mínimo con `n` o dividirlo entre −1 con `/`.
 
 ## 2. Plan técnico (cómo)
 
 Bryan Alcarruz aprobó el diseño técnico de T03 el 15 de diciembre de 2026.
 Los contratos siguen los apartados 5.1 y 5.2 del enunciado. La distribución
 de registros y los marcos son decisiones de diseño del proyecto.
+Las secciones 2.1 a 2.6 documentan la base. Bryan aprobó el 15 de diciembre
+de 2026 los cambios de 2.7, los códigos 5 y 6 y el plan de pruebas incremental.
 
 ### 2.1. Arquitectura y contratos
 
@@ -298,6 +332,68 @@ flowchart TD
    de `$s0` con la syscall 11 y la comilla de cierre.
 6. Completar la línea y volver al paso 2, incluso después de un error.
 
+### 2.7. Cambios técnicos aprobados para T11
+
+**Despacho.** Se conservan las 96 palabras de `jump_table`, la validación
+de rango y el salto indirecto con `lw` y `jr`. En cada etapa, `init_tabla`
+incorpora los destinos indicados, todos internos a `evaluar`. Al final
+hay 11 operadores y 85 entradas hacia `op_invalido`. Los desplazamientos
+en bytes equivalen a cuatro veces el índice.
+
+| Token | ASCII | Índice | Bytes | Destino | Acción |
+| --- | ---: | ---: | ---: | --- | --- |
+| `&` | 38 | 6 | 24 | `op_and` | `and` sobre los 32 bits de ambos valores. |
+| `\|` | 124 | 92 | 368 | `op_or` | `or` sobre ambos valores. |
+| `%` | 37 | 5 | 20 | `op_mod` | `div` con signo y `mfhi` para el resto. |
+| `~` | 126 | 94 | 376 | `op_not` | `nor` del tope con `$zero`. |
+| `n` | 110 | 78 | 312 | `op_neg` | `subu` para restar el tope de cero. |
+| `d` | 100 | 68 | 272 | `op_dup` | Duplicar el tope. |
+| `s` | 115 | 83 | 332 | `op_swap` | Intercambiar los dos valores superiores. |
+
+**Operandos y registros.** Cada destino comprueba su mínimo de operandos
+antes del primer `pop`. Los binarios conservan `b` en `$s1` al extraer
+`a`. En `%`, si `b = 0` se devuelve el error 3 antes de `div`. Si `b = -1`,
+el resto es siempre cero y se evita la división del entero mínimo
+entre −1. Los unarios hacen un `pop` y un `push`. Cada operación consume
+el token una sola vez y vuelve al ciclo.
+
+- Para `d`, comprobar primero que `1 ≤ cantidad < 64`. Extraer el tope,
+  conservarlo en `$s1` y apilarlo dos veces. Comprobar también la capacidad
+  antes de apilar un literal. Las operaciones restantes no aumentan el tamaño.
+- Para `s`, extraer `b` y `a`, guardarlos en `$s1` y `$s2` y apilar primero
+  `b` y después `a`. Así se reutilizan los procedimientos de pila sin depender
+  de registros temporales tras `jal`. Solo `evaluar` guarda y restaura
+  `$s2` en los 4 bytes de relleno de `12($sp)`. El marco sigue midiendo
+  16 bytes. Todas las salidas comparten el epílogo.
+
+**Literales negativos.** Al inicio de un token, `evaluar` distingue
+`-` seguido inmediatamente de un dígito. Esta comprobación solo reconoce
+la sintaxis numérica. El token `-` independiente sigue la ruta habitual
+de la tabla hacia `op_resta`. No se usan comparaciones para seleccionar
+operadores.
+
+1. Mantener `$s0` en el inicio del token. Pasar a `parse_numero` la dirección
+   del primer dígito, después del signo si lo hay. Conservar su carácter de
+   hoja, la lectura con `lb` y el producto por diez mediante desplazamientos.
+2. Ampliar el acumulador a magnitudes sin signo hasta 2147483648. Antes
+   de incorporar cada dígito, rechazar el valor acumulado si es mayor que
+   214748364, o si es igual y el dígito supera 8. Usar comparación sin signo
+   para impedir que una magnitud grande vuelva a parecer pequeña.
+3. En éxito, devolver la magnitud en `$v0` y el cursor siguiente en `$v1`.
+   Se reserva `$v1 = 0` como dirección nula en caso de exceso de
+   magnitud. `evaluar` comprueba este retorno antes de usar el cursor y
+   devuelve el código 6 a `main` si corresponde.
+4. Volver a leer el signo mediante `$s0`. Sin signo, rechazar 2147483648.
+   Con signo, exigir espacio, LF o NUL al final de los dígitos para que
+   `-7x` conserve el error 2 con `-`. Si el literal lleva signo menos,
+   calcular cero menos la magnitud con `subu`. Para `-2147483648` se
+   obtiene `0x80000000` sin excepción.
+   Avanzar al cursor devuelto y apilar el valor.
+
+**Mensajes.** Se añadieron dos cadenas
+al final de `.data` y dos casos explícitos en `main` para los códigos 5 y 6.
+Se conservan las posiciones del búfer, la pila, el contador y la tabla.
+
 ## 3. Tareas de implementación
 
 El plan sigue Spec Driven Design (SDD). Los commits identificarán la tarea
@@ -315,9 +411,27 @@ correspondiente. T11 es opcional y no condiciona la entrega obligatoria.
 | T08. Evaluación y operadores aritméticos | RF3–RF8 | T06, T07 | Los casos 1–11 producen el valor esperado. Se respetan el orden de operandos, el truncamiento y la protección previa a la división. | [Completada](../tests/evidencias/T08.md) |
 | T09. Manejo de errores | RF1, RF8, §4.1 | T08 | Casos 12–15 con texto exacto, token inválido detectado antes de retirar operandos y siguiente expresión independiente, sin excepción. | [Completada](../tests/evidencias/T09.md) |
 | T10. Pruebas obligatorias y adicionales | RF1–RF8, §6 | T09 | Registrar las 16 salidas reales en [casos.md](../tests/casos.md), resolver diferencias y comprobar además tokens largos, cociente negativo, recuperación y balance de `$sp`. | [Completada](../tests/evidencias/T10.md) |
-| T11. Extensiones opcionales | §10 | T10 | Solo si se eligen, documentar y probar cada extensión, incorporar nuevos operadores a la tabla y repetir los casos obligatorios. | Opcional, sin seleccionar |
+| T11. Extensiones opcionales | §10 | T10 | Cinco grupos seleccionados. Aplicar el plan de regresión tras cada subtarea. | [Completada](../tests/evidencias/T11.md) |
+| T11.1. AND y OR | RF5–RF8 | T10 | Verificar ambos operadores, sus destinos y la falta de operandos. | Completada |
+| T11.2. Resto | RF5–RF8 | T11.1 | Comprobar signo del resto, divisor cero y divisor −1. | Completada |
+| T11.3. Operadores unarios | RF5–RF8 | T11.2 | Comprobar complemento, negación y pila vacía. | Completada |
+| T11.4. Operaciones de pila | RF5–RF8 | T11.3 | Verificar orden, capacidad, contador y preservación de `$s2`. | Completada |
+| T11.5. Literales negativos | RF3–RF5, RF8 | T11.4 | Distinguir signo y resta. Verificar ambos límites, valores fuera de rango y cursor. | Completada |
 | T12. Documentación y bitácora | §7.2, §8.1, §9 | T10 | README con ejecución, sesión real, memoria, despacho y limitaciones. Bitácora con al menos cuatro entradas reales, un error de IA detectado y corregido por el estudiante y reflexión de hasta 10 líneas. | Pendiente |
 | T13. Revisión final y entrega | §7, §11–13 | T12 | Verificar acceso público, nombre, seis o más commits en al menos dos días, código explicable y ejecución final. Confirmar el tag `entrega-final` y el envío del enlace por Classroom dentro del plazo. | Pendiente |
+
+### Verificación de T11
+
+Tras cada grupo se ejecutaron en MARS 4.5 los 16 casos oficiales en una
+sesión y las pruebas acumuladas de las extensiones en otra. Se comprobaron
+la recuperación tras errores, los destinos de la tabla, los registros y
+el balance de `$sp`. La capacidad de 64 elementos se verificó también con
+la pila precargada en MARS, sin ampliar el búfer original.
+
+Las [salidas por caso](../tests/casos.md) y las [evidencias de T11](../tests/evidencias/T11.md)
+distinguen las pruebas de consola de las comprobaciones internas de Codex.
+
+### Plazo de entrega
 
 El plazo del enunciado para el tag y el enlace es el 16 de diciembre de 2026
 a las 23:59. La planificación no autoriza publicar ni enviar la entrega.

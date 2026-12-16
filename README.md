@@ -5,7 +5,7 @@
 - **Asignatura:** Estructura de Computadores.
 - **Universidad:** Universidad de Santiago de Chile.
 - **Repositorio:** https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo
-- **Estado actual:** T10 completada. La versión base superó los [16 casos oficiales](tests/casos.md) en una sola sesión de MARS 4.5. La [validación integral](tests/evidencias/T10.md) reúne las comprobaciones y los pendientes de entrega.
+- **Estado actual:** T11 completada. Las cinco extensiones se verificaron en MARS 4.5. Se repitieron los [16 casos oficiales](tests/casos.md) después de cada grupo sin diferencias. Ver la [validación de la base](tests/evidencias/T10.md) y las [pruebas incrementales](tests/evidencias/T11.md).
 
 ## Objetivo
 
@@ -36,7 +36,7 @@ CalculadoraRPN_EdeCo/
 ├── src/
 │   └── rpn.asm               # Calculadora RPN interactiva en MIPS32
 ├── docs/
-│   └── IA.md                 # Ocho entradas en borrador y reflexión pendiente
+│   └── IA.md                 # Nueve entradas en borrador y reflexión pendiente
 ├── specs/
 │   └── spec.md               # Requisitos, plan técnico aprobado y tareas
 └── tests/
@@ -47,7 +47,8 @@ CalculadoraRPN_EdeCo/
         ├── T07.md            # Destinos, límites y regresiones de T05 y T06
         ├── T08.md            # Evaluación, registros y regresiones de T05 a T07
         ├── T09.md            # Mensajes de error, recuperación y registros
-        └── T10.md            # Validación de la versión base y revisión de la rúbrica
+        ├── T10.md            # Validación de la versión base y revisión de la rúbrica
+        └── T11.md            # Extensiones, límites y pruebas de regresión
 ```
 
 ## Instrucciones de ejecución
@@ -124,7 +125,8 @@ En `.data`, `buffer` ocupa 128 bytes, `pila_rpn` reserva 256 bytes para
 64 enteros y `cantidad` ocupa 4 bytes. Después vienen los 384 bytes de
 `jump_table` y los mensajes terminados en cero. El [mapa detallado](specs/spec.md#22-mapa-de-memoria)
 indica los desplazamientos. En el stack del sistema, `main` y `evaluar`
-reservan 16 bytes cada uno para conservar `$s0`, `$s1` y `$ra`.
+reservan 16 bytes cada uno para conservar `$s0`, `$s1` y `$ra`. En `evaluar`,
+la última palabra del marco guarda también `$s2` para el intercambio de valores.
 
 ### T06. Pila de operandos
 
@@ -140,25 +142,40 @@ procedimientos desde un programa temporal.
 ## Tabla de saltos
 
 Al comenzar la sesión, `main` llama una vez a `init_tabla`. Este procedimiento
-llena las 96 entradas con la dirección de `op_invalido` y reemplaza cuatro
-por los destinos de `*`, `+`, `-` y `/`. Las 96 palabras ocupan 384 bytes.
+llena las 96 entradas con la dirección de `op_invalido` y reemplaza once
+por los destinos de los cuatro operadores originales y los siete nuevos.
+Las 96 palabras ocupan 384 bytes. Quedan 85 entradas de operador inválido.
 
 Para `+`, el índice es `43 − 32 = 11`. Tras comprobar que está entre 0 y 95,
 se multiplica por cuatro. En `jump_table + 44`, `lw` lee la dirección de
 `op_suma` y `jr` salta a ella sin cambiar `$ra`.
 
-Los destinos son bloques internos de `evaluar`. Cada operador válido comprueba
-que haya dos valores, extrae primero `b` y luego `a`, y apila `a op b`.
-Al terminar la línea debe quedar un único resultado.
-
-## Limitaciones
-
-El búfer tiene 128 bytes, incluido el terminador nulo. El alcance obligatorio
-supone líneas no vacías, números bien formados entre 0 y 2147483647, hasta
-64 operandos simultáneos y operaciones sin desbordamiento de 32 bits con signo.
-El separador es el espacio ASCII. Los resultados pueden ser negativos.
-La versión base no detecta desbordamientos ni valida números mal formados.
+Los destinos son bloques internos de `evaluar`. Cada uno comprueba cuántos
+valores necesita antes de retirarlos. Un operador aritmético binario extrae
+primero `b` y luego `a`, y apila `a op b`. Al terminar la línea debe quedar
+un único resultado.
 
 ## Extensiones
 
-T11 es opcional. No se han seleccionado extensiones.
+| Grupo | Comportamiento | Ejemplo y resultado |
+| --- | --- | --- |
+| AND y OR | Combinan los 32 bits de dos enteros. | `12 10 &` da 8 y `12 10 \|` da 14. |
+| Resto | `%` conserva el signo del dividendo cuando el resto es distinto de cero. | `-17 5 %` da −2. |
+| Unarios | `~` invierte los bits y `n` cambia el signo. | `5 ~` da −6 y `5 n` da −5. |
+| Pila | `d` duplica el tope y `s` intercambia los dos últimos valores. | `7 d +` da 14 y `3 8 s -` da 5. |
+| Literales negativos | El signo va unido al primer dígito. Un `-` aislado sigue siendo resta. | `-7 2 *` da −14 y `7 -2 -` da 9. |
+
+Tanto `%` como `/` rechazan el divisor cero. Para `%` con divisor −1 el
+resto es siempre cero, incluso si el dividendo es −2147483648.
+
+## Limitaciones
+
+El búfer tiene 128 bytes, incluido el terminador nulo. Usar líneas no vacías,
+espacios ASCII y números decimales bien formados. La pila admite 64 valores.
+Si no hay espacio se informa `Error: desbordamiento de pila`. Un literal fuera
+de −2147483648 a 2147483647 produce `Error: numero invalido`. Estas dos
+protecciones son parciales y no se cuentan como otra extensión.
+
+Los resultados intermedios y finales deben caber en 32 bits con signo.
+No se detecta el desbordamiento aritmético general. Esto incluye sumas,
+restas o productos fuera de rango, `-2147483648 n` y `-2147483648 -1 /`.
