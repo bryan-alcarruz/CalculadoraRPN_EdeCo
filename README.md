@@ -5,7 +5,7 @@
 - **Asignatura:** Estructura de Computadores.
 - **Universidad:** Universidad de Santiago de Chile.
 - **Repositorio:** https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo
-- **Estado actual:** T07 completada. MARS 4.5 confirmó el despacho por tabla de saltos. La consola conserva el diagnóstico de T05. La evaluación RPN y los 16 casos oficiales siguen pendientes.
+- **Estado actual:** T08 completada. La calculadora evalúa expresiones con `+`, `-`, `*` y `/`. En MARS 4.5 coincidieron las salidas de los [casos 1 a 11 y 16](tests/casos.md). Los casos 12 a 15 quedan para T09.
 
 ## Objetivo
 
@@ -34,22 +34,23 @@ CalculadoraRPN_EdeCo/
 ├── AGENTS.md                 # Instrucciones de trabajo para Codex
 ├── .gitignore                # Exclusiones del control de versiones
 ├── src/
-│   └── rpn.asm               # Lectura, conversión, pila y tabla de saltos
+│   └── rpn.asm               # Calculadora RPN interactiva en MIPS32
 ├── docs/
-│   └── IA.md                 # Cinco entradas en borrador y reflexión pendiente
+│   └── IA.md                 # Seis entradas en borrador y reflexión pendiente
 ├── specs/
 │   └── spec.md               # Requisitos, plan técnico aprobado y tareas
 └── tests/
-    ├── casos.md              # 16 casos obligatorios pendientes de ejecución
+    ├── casos.md              # 16 casos obligatorios, 12 con salida registrada
     └── evidencias/
         ├── T05.md            # Pruebas de lectura, conversión y registros
         ├── T06.md            # Pruebas de pila, memoria y regresión de T05
-        └── T07.md            # Destinos, límites y regresiones de T05 y T06
+        ├── T07.md            # Destinos, límites y regresiones de T05 y T06
+        └── T08.md            # Evaluación, registros y regresiones de T05 a T07
 ```
 
 ## Instrucciones de ejecución
 
-### T05. Lectura y conversión provisional
+### Calculadora interactiva
 
 Desde la raíz del repositorio, con las variables `$javaMARS` y `$jarMARS`
 definidas en T04, ejecutar en PowerShell
@@ -58,10 +59,9 @@ definidas en T04, ejecutar en PowerShell
 & $javaMARS -jar $jarMARS nc ae1 se2 src/rpn.asm
 ```
 
-Escribir una línea tras el prompt `RPN> ` y pulsar Enter. Solo `q` en una línea
-sin espacios termina el programa. El bloque provisional `[T05]` muestra el
-primer número y el desplazamiento del primer byte posterior a sus dígitos,
-contado desde el inicio del búfer. Se sustituirá al integrar `evaluar`.
+Escribir una expresión tras el prompt `RPN> ` y pulsar Enter. Separar los
+números y operadores con espacios. Cada línea empieza con la pila vacía,
+incluso después de un error. Para terminar, escribir solo `q` y pulsar Enter.
 
 ### T04. Comprobación del entorno en PowerShell
 
@@ -103,10 +103,10 @@ al registro de preferencias de Windows. No impidieron la ejecución.
 
 ## Ejemplos
 
-Al introducir `3 4 +`, MARS mostró `[T05] Primer numero: 3 | Cursor: 1`.
-El cursor quedó sobre el primer espacio. La suma aún no se ejecuta.
-Las [pruebas parciales de T05](tests/evidencias/T05.md) incluyen la sesión
-de consola y las comprobaciones de registros.
+Con `3 4 +` se obtiene `Resultado: 7`. En `2 9 - 3 /`, la resta produce
+−7 y la división entre 3 trunca hacia cero, por lo que se imprime
+`Resultado: -2`. La [sesión de T08](tests/evidencias/T08.md) también muestra
+cómo continúa el programa después de una división por cero.
 
 ## Mapa de memoria
 
@@ -135,17 +135,15 @@ Para `+`, el índice es `43 − 32 = 11`. Tras comprobar que está entre 0 y 95,
 se multiplica por cuatro. En `jump_table + 44`, `lw` lee la dirección de
 `op_suma` y `jr` salta a ella sin cambiar `$ra`.
 
-En T07 se prueba el despacho cuando el primer token es un operador.
-Los cinco destinos provisionales dejan marcas distintas en `$t3` y vuelven
-al diagnóstico de T05. Las [pruebas de T07](tests/evidencias/T07.md) muestran
-cómo consultar la marca en MARS. En T08 los bloques pasarán a `evaluar`.
+Los destinos son bloques internos de `evaluar`. Cada operador válido comprueba
+que haya dos valores, extrae primero `b` y luego `a`, y apila `a op b`.
+Al terminar la línea debe quedar un único resultado.
 
 ## Limitaciones
 
-La consola solo examina el primer token tras los espacios iniciales.
-Supone entradas numéricas válidas entre 0 y 2147483647. Todavía no usa
-la pila para calcular resultados. Antes de llamar a `push` debe haber menos
-de 64 elementos, según el alcance obligatorio.
+El búfer tiene 128 bytes, incluido el terminador nulo. El alcance obligatorio
+supone líneas no vacías, números bien formados entre 0 y 2147483647, hasta
+64 operandos simultáneos y operaciones sin desbordamiento de 32 bits con signo.
 
 ## Extensiones
 

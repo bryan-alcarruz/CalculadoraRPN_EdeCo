@@ -11,22 +11,22 @@ El caso 10 conserva los espacios reales. Su representación visible es
 
 | Entrada | Salida esperada | Salida obtenida |
 | --- | --- | --- |
-| `3 4 +` | `Resultado: 7` | Pendiente |
-| `9 4 -` | `Resultado: 5` | Pendiente |
-| `4 9 -` | `Resultado: -5` | Pendiente |
-| `2 3 4 * +` | `Resultado: 14` | Pendiente |
-| `5 1 2 + 4 * + 3 -` | `Resultado: 14` | Pendiente |
-| `6 7 * 2 /` | `Resultado: 21` | Pendiente |
-| `100 7 /` | `Resultado: 14` | Pendiente |
-| `8 3 - 2 * 7 /` | `Resultado: 1` | Pendiente |
-| `1 2 3 4 5 + + + +` | `Resultado: 15` | Pendiente |
-| <pre>   15    3   -   </pre> | `Resultado: 12` | Pendiente |
-| `2147483647 0 +` | `Resultado: 2147483647` | Pendiente |
+| `3 4 +` | `Resultado: 7` | `Resultado: 7` |
+| `9 4 -` | `Resultado: 5` | `Resultado: 5` |
+| `4 9 -` | `Resultado: -5` | `Resultado: -5` |
+| `2 3 4 * +` | `Resultado: 14` | `Resultado: 14` |
+| `5 1 2 + 4 * + 3 -` | `Resultado: 14` | `Resultado: 14` |
+| `6 7 * 2 /` | `Resultado: 21` | `Resultado: 21` |
+| `100 7 /` | `Resultado: 14` | `Resultado: 14` |
+| `8 3 - 2 * 7 /` | `Resultado: 1` | `Resultado: 1` |
+| `1 2 3 4 5 + + + +` | `Resultado: 15` | `Resultado: 15` |
+| <pre>   15    3   -   </pre> | `Resultado: 12` | `Resultado: 12` |
+| `2147483647 0 +` | `Resultado: 2147483647` | `Resultado: 2147483647` |
 | `7 0 /` | `Error: division por cero` | Pendiente |
 | `3 +` | `Error: pila insuficiente` | Pendiente |
 | `3 4` | `Error: expresion incompleta` | Pendiente |
 | `3 4 #` | `Error: operador invalido '#'` | Pendiente |
-| `q` | `Fin del programa.` | Pendiente |
+| `q` | `Fin del programa.` | `Fin del programa.` |
 
 ## Casos adicionales
 

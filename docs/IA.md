@@ -70,6 +70,20 @@
 | Verificación | Codex observó las 96 entradas, probó los 256 valores de un byte y repitió las pruebas de T05 y T06 en MARS. Las [evidencias de T07](../tests/evidencias/T07.md) corresponden a esas ejecuciones. La verificación personal del estudiante sigue pendiente. |
 | Error de IA detectado y corrección | Pendiente de revisión por el estudiante. |
 
+## Entrada 6. Evaluación RPN y operadores de T08 (borrador)
+
+| Campo | Registro |
+| --- | --- |
+| Fecha | 15 de diciembre de 2026 |
+| Herramienta | Codex |
+| Objetivo | Evaluar expresiones completas con los cuatro operadores obligatorios. |
+| Prompt resumido | Integrar la lectura, la conversión ASCII, la pila y la tabla según T03. Verificar los casos 1 a 11, la salida con `q`, los registros y la recuperación tras errores. |
+| Respuesta de la IA | Codex reemplazó los bloques provisionales por `evaluar` y sus destinos internos. Guardó el primer operando extraído en `$s1` antes del segundo `pop` y comprobó el divisor antes de ejecutar `div`. |
+| Decisión | Pendiente de revisión por el estudiante. |
+| Justificación | Pendiente de completar por el estudiante. |
+| Verificación | Codex comprobó en MARS 4.5 los casos 1 a 11 y 16, los cinco códigos de retorno y las regresiones de T05 a T07. Ver [evidencias de T08](../tests/evidencias/T08.md). La verificación personal del estudiante sigue pendiente. |
+| Error de IA detectado y corrección | Pendiente de revisión por el estudiante. |
+
 ## Plantilla de registro
 
 Copiar este bloque para cada interacción que se documente.

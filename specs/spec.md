@@ -57,7 +57,7 @@ primer carácter del token y se conservan las comillas simples.
 ### Casos de prueba obligatorios
 
 La numeración sigue el apartado 6 del enunciado. En el caso 10, cada `␣`
-representa un espacio. Las salidas obtenidas se registrarán en
+representa un espacio. Las salidas obtenidas se registran en
 [tests/casos.md](../tests/casos.md).
 
 | N.º | Entrada | Salida esperada |
@@ -312,7 +312,7 @@ correspondiente. T11 es opcional y no condiciona la entrega obligatoria.
 | T05. Lectura interactiva y conversión ASCII | RF1–RF4 | T03, T04 | Se muestra el prompt, se reconoce solo la línea exacta `q` y se comprueba el valor y el cursor tras convertir `0`, números de varias cifras y `2147483647`. | [Completada](../tests/evidencias/T05.md) |
 | T06. Pila de operandos | RF5 | T05 | Se verifica el orden de extracción inverso al de inserción, la capacidad de 64 enteros y el retorno de `pop` vacío sin alterar el contador. | [Completada](../tests/evidencias/T06.md) |
 | T07. Tabla de saltos | RF7, §5.3 | T05 | Se comprueban cuatro destinos aritméticos, 92 inválidos, límites del índice y despacho con `lw` y `jr`. | [Completada](../tests/evidencias/T07.md) |
-| T08. Evaluación y operadores aritméticos | RF3–RF8 | T06, T07 | Los casos 1–11 producen el valor esperado. Se respetan el orden de operandos, el truncamiento y la protección previa a la división. | Pendiente |
+| T08. Evaluación y operadores aritméticos | RF3–RF8 | T06, T07 | Los casos 1–11 producen el valor esperado. Se respetan el orden de operandos, el truncamiento y la protección previa a la división. | [Completada](../tests/evidencias/T08.md) |
 | T09. Manejo de errores | RF1, RF8, §4.1 | T08 | Casos 12–15 con texto exacto, token inválido detectado antes de retirar operandos y siguiente expresión independiente, sin excepción. | Pendiente |
 | T10. Pruebas obligatorias y adicionales | RF1–RF8, §6 | T09 | Registrar las 16 salidas reales en [casos.md](../tests/casos.md), resolver diferencias y comprobar además tokens largos, cociente negativo, recuperación y balance de `$sp`. | Pendiente |
 | T11. Extensiones opcionales | §10 | T10 | Solo si se eligen, documentar y probar cada extensión, incorporar nuevos operadores a la tabla y repetir los casos obligatorios. | Opcional, sin seleccionar |

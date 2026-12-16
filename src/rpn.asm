@@ -1,5 +1,5 @@
 # PEP 3 - Calculadora RPN | Bryan Alcarruz
-# T07: tabla de saltos. La consola conserva el diagnostico de T05.
+# T08: evaluacion de expresiones enteras con tabla de saltos.
 
 .data
 .align 2
@@ -10,18 +10,21 @@ jump_table: .space 384
 
 prompt:     .asciiz "RPN> "
 despedida:  .asciiz "Fin del programa.\n"
-prueba_num: .asciiz "[T05] Primer numero: "
-prueba_pos: .asciiz " | Cursor: "
-prueba_sin: .asciiz "[T05] Sin numero inicial.\n"
+resultado:      .asciiz "Resultado: "
+msg_pila:       .asciiz "Error: pila insuficiente\n"
+msg_operador:   .asciiz "Error: operador invalido '"
+fin_operador:   .asciiz "'\n"
+msg_division:   .asciiz "Error: division por cero\n"
+msg_incompleta: .asciiz "Error: expresion incompleta\n"
 
 .text
 .globl main
 
 # main (no hoja)
-# Proposito: inicializar la tabla y probar lectura, conversion y despacho.
+# Proposito: inicializar la tabla, leer expresiones y mostrar las respuestas.
 # Entradas: ninguna.
 # Salidas: mensajes de consola y fin del programa con syscall 10.
-# Modifica: $a0, $a1, $v0, $v1, $t0-$t3, $s0, $s1, $ra y $sp.
+# Modifica: $a0, $a1, $v0, $v1, $t0-$t2, $s0, $s1, $ra, $sp y HI/LO.
 # Preserva: $s0, $s1 y $ra en un marco de 16 bytes. Restaura $sp al salir.
 main:
     addiu $sp, $sp, -16
@@ -42,87 +45,51 @@ leer_linea:
 
     # Comprobar q antes de saltar espacios. Solo puede seguir LF o NUL.
     lb    $t0, 0($a0)
-    bne   $t0, 'q', prueba_t05
+    bne   $t0, 'q', procesar_linea
     lb    $t1, 1($a0)
     beqz  $t1, terminar
     beq   $t1, 10, terminar
 
-    # Inicio provisional T05. Sustituir por la llamada a evaluar en T08.
-prueba_t05:
-    lbu   $t0, 0($a0)       # Mantener el byte en el rango 0 a 255.
-    bne   $t0, 32, prueba_digito
-    addiu $a0, $a0, 1
-    j     prueba_t05
+procesar_linea:
+    jal   evaluar           # $a0 sigue apuntando al inicio de buffer.
+    move  $s0, $v0          # Una syscall reutiliza $v0 para el servicio.
+    move  $s1, $v1
+    beqz  $s1, imprimir_resultado
 
-prueba_digito:
-    blt   $t0, '0', prueba_operador
-    bgt   $t0, '9', prueba_operador
-    jal   parse_numero
-    move  $s0, $v0          # Guardar el valor antes de preparar las syscalls.
-    la    $t0, buffer
-    subu  $s1, $v1, $t0     # Posicion del siguiente caracter, desde cero.
+    # Seleccionar el mensaje segun el codigo devuelto por evaluar.
+    beq   $s1, 2, imprimir_operador
+    la    $a0, msg_pila
+    beq   $s1, 1, imprimir_mensaje
+    la    $a0, msg_division
+    beq   $s1, 3, imprimir_mensaje
+    la    $a0, msg_incompleta
 
+imprimir_mensaje:
     li    $v0, 4
-    la    $a0, prueba_num
+    syscall
+    j     leer_linea
+
+imprimir_operador:
+    li    $v0, 4
+    la    $a0, msg_operador
+    syscall
+    li    $v0, 11
+    move  $a0, $s0          # Primer caracter del token invalido.
+    syscall
+    la    $a0, fin_operador
+    j     imprimir_mensaje
+
+imprimir_resultado:
+    li    $v0, 4
+    la    $a0, resultado
     syscall
     li    $v0, 1
     move  $a0, $s0
-    syscall
-    li    $v0, 4
-    la    $a0, prueba_pos
-    syscall
-    li    $v0, 1
-    move  $a0, $s1
     syscall
     li    $v0, 11
     li    $a0, 10
     syscall
     j     leer_linea
-
-    # T07: probar solo el primer token no numerico de la linea.
-prueba_operador:
-    beqz  $t0, prueba_sin_numero   # No leer mas alla del terminador.
-    beq   $t0, 10, prueba_sin_numero
-    lbu   $t1, 1($a0)
-    beqz  $t1, despacho
-    beq   $t1, 10, despacho
-    bne   $t1, 32, op_invalido     # Un operador ocupa un solo caracter.
-
-    # Bloque interno. En T08 pasara a evaluar con el caracter en $t0.
-despacho:
-    addiu $t1, $t0, -32     # Indice = ASCII - 32.
-    bltz  $t1, op_invalido
-    slti  $t2, $t1, 96
-    beqz  $t2, op_invalido  # Ningun acceso a la tabla fuera de 0..95.
-    sll   $t1, $t1, 2       # Cuatro bytes por direccion.
-    la    $t2, jump_table
-    addu  $t2, $t2, $t1
-    lw    $t2, 0($t2)       # Cargar el destino almacenado en la entrada.
-    jr    $t2               # Salto indirecto sin modificar $ra.
-
-    # Destinos provisionales T07. $t3 identifica el bloque alcanzado.
-    # En T08 se reemplazaran las marcas por el tratamiento de cada operador.
-op_suma:
-    li    $t3, 1
-    j     prueba_sin_numero
-op_resta:
-    li    $t3, 2
-    j     prueba_sin_numero
-op_mult:
-    li    $t3, 3
-    j     prueba_sin_numero
-op_div:
-    li    $t3, 4
-    j     prueba_sin_numero
-op_invalido:
-    li    $t3, 0
-
-prueba_sin_numero:
-    li    $v0, 4
-    la    $a0, prueba_sin
-    syscall
-    j     leer_linea
-    # Fin provisional T05 y T07.
 
 terminar:
     li    $v0, 4
@@ -134,6 +101,128 @@ terminar:
     addiu $sp, $sp, 16
     li    $v0, 10
     syscall
+
+# evaluar (no hoja)
+# Proposito: evaluar una expresion RPN sin realizar entrada ni salida.
+# Entrada: $a0 apunta a la cadena terminada en LF o NUL.
+# Salidas: $v1 = 0 con resultado en $v0, o error 1 (faltan operandos),
+# 2 (operador invalido, caracter en $v0), 3 (division por cero) o 4 (sobran).
+# Modifica: $a0, $v0, $v1, $t0-$t2, $s0, $s1, $ra, $sp, HI/LO y pila RPN.
+# Preserva: $s0, $s1 y $ra en un marco de 16 bytes. Salida comun.
+evaluar:
+    addiu $sp, $sp, -16
+    sw    $s0, 0($sp)
+    sw    $s1, 4($sp)
+    sw    $ra, 8($sp)
+    move  $s0, $a0          # Cursor de la expresion.
+    sw    $zero, cantidad   # Descartar incluso los restos de una linea con error.
+
+leer_token:
+    lbu   $t0, 0($s0)
+    beqz  $t0, fin_expresion
+    beq   $t0, 10, fin_expresion
+    beq   $t0, 32, avanzar
+    blt   $t0, '0', validar_operador
+    bgt   $t0, '9', validar_operador
+
+    move  $a0, $s0
+    jal   parse_numero
+    move  $s0, $v1          # Ya apunta al separador o al fin de la linea.
+    move  $a0, $v0
+    jal   push
+    j     leer_token
+
+validar_operador:
+    lbu   $t1, 1($s0)
+    beqz  $t1, despacho
+    beq   $t1, 10, despacho
+    bne   $t1, 32, op_invalido  # Rechazar tokens largos antes de retirar valores.
+
+despacho:
+    addiu $t1, $t0, -32     # Indice = ASCII - 32.
+    bltz  $t1, op_invalido
+    slti  $t2, $t1, 96
+    beqz  $t2, op_invalido  # Ningun acceso a la tabla fuera de 0..95.
+    sll   $t1, $t1, 2       # Cuatro bytes por direccion.
+    la    $t2, jump_table
+    addu  $t2, $t2, $t1
+    lw    $t2, 0($t2)       # Cargar el destino almacenado en la entrada.
+    jr    $t2               # Salto indirecto sin modificar $ra.
+
+    # Bloques internos de evaluar. Con dos valores, ambos pop son seguros.
+    # El primero entrega b y el segundo sobrescribe $v0 con a.
+op_suma:
+    lw    $t0, cantidad
+    blt   $t0, 2, pila_insuficiente
+    jal   pop
+    move  $s1, $v0
+    jal   pop
+    addu  $a0, $v0, $s1
+    j     apilar_resultado
+
+op_resta:
+    lw    $t0, cantidad
+    blt   $t0, 2, pila_insuficiente
+    jal   pop
+    move  $s1, $v0
+    jal   pop
+    subu  $a0, $v0, $s1     # a - b
+    j     apilar_resultado
+
+op_mult:
+    lw    $t0, cantidad
+    blt   $t0, 2, pila_insuficiente
+    jal   pop
+    move  $s1, $v0
+    jal   pop
+    mul   $a0, $v0, $s1
+    j     apilar_resultado
+
+op_div:
+    lw    $t0, cantidad
+    blt   $t0, 2, pila_insuficiente
+    jal   pop
+    move  $s1, $v0
+    jal   pop
+    beqz  $s1, division_cero
+    div   $v0, $s1          # Division con signo de a por b.
+    mflo  $a0               # LO contiene el cociente truncado hacia cero.
+
+apilar_resultado:
+    jal   push
+avanzar:
+    addiu $s0, $s0, 1       # Consumir un operador o un espacio.
+    j     leer_token
+
+fin_expresion:
+    lw    $t0, cantidad
+    beqz  $t0, pila_insuficiente
+    bgt   $t0, 1, expresion_incompleta
+    jal   pop               # El pop final ya devuelve el resultado y $v1 = 0.
+    j     fin_evaluar
+
+op_invalido:
+    move  $v0, $t0          # El despacho conserva el primer byte del token.
+    li    $v1, 2
+    j     fin_evaluar
+
+pila_insuficiente:
+    li    $v1, 1
+    j     error_sin_valor
+division_cero:
+    li    $v1, 3
+    j     error_sin_valor
+expresion_incompleta:
+    li    $v1, 4
+error_sin_valor:
+    move  $v0, $zero
+
+fin_evaluar:
+    lw    $s0, 0($sp)
+    lw    $s1, 4($sp)
+    lw    $ra, 8($sp)
+    addiu $sp, $sp, 16
+    jr    $ra
 
 # parse_numero (hoja)
 # Proposito: convertir digitos ASCII de un entero entre 0 y 2147483647.
