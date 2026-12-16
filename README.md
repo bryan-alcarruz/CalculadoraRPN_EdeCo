@@ -5,7 +5,7 @@
 - **Asignatura:** Estructura de Computadores.
 - **Universidad:** Universidad de Santiago de Chile.
 - **Repositorio:** https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo
-- **Estado actual:** T08 completada. La calculadora evalúa expresiones con `+`, `-`, `*` y `/`. En MARS 4.5 coincidieron las salidas de los [casos 1 a 11 y 16](tests/casos.md). Los casos 12 a 15 quedan para T09.
+- **Estado actual:** T09 completada. En MARS 4.5 coincidieron las salidas de los [16 casos oficiales](tests/casos.md). Se verificaron los [cuatro errores obligatorios y la recuperación](tests/evidencias/T09.md) en la misma sesión. T10 sigue pendiente.
 
 ## Objetivo
 
@@ -36,16 +36,17 @@ CalculadoraRPN_EdeCo/
 ├── src/
 │   └── rpn.asm               # Calculadora RPN interactiva en MIPS32
 ├── docs/
-│   └── IA.md                 # Seis entradas en borrador y reflexión pendiente
+│   └── IA.md                 # Siete entradas en borrador y reflexión pendiente
 ├── specs/
 │   └── spec.md               # Requisitos, plan técnico aprobado y tareas
 └── tests/
-    ├── casos.md              # 16 casos obligatorios, 12 con salida registrada
+    ├── casos.md              # Salidas de los casos obligatorios y adicionales
     └── evidencias/
         ├── T05.md            # Pruebas de lectura, conversión y registros
         ├── T06.md            # Pruebas de pila, memoria y regresión de T05
         ├── T07.md            # Destinos, límites y regresiones de T05 y T06
-        └── T08.md            # Evaluación, registros y regresiones de T05 a T07
+        ├── T08.md            # Evaluación, registros y regresiones de T05 a T07
+        └── T09.md            # Mensajes de error, recuperación y registros
 ```
 
 ## Instrucciones de ejecución

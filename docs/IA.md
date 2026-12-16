@@ -84,6 +84,20 @@
 | Verificación | Codex comprobó en MARS 4.5 los casos 1 a 11 y 16, los cinco códigos de retorno y las regresiones de T05 a T07. Ver [evidencias de T08](../tests/evidencias/T08.md). La verificación personal del estudiante sigue pendiente. |
 | Error de IA detectado y corrección | Pendiente de revisión por el estudiante. |
 
+## Entrada 7. Manejo y validación de errores de T09 (borrador)
+
+| Campo | Registro |
+| --- | --- |
+| Fecha | 15 de diciembre de 2026 |
+| Herramienta | Codex |
+| Objetivo | Comprobar los códigos 1 a 4, los mensajes exactos y la independencia entre expresiones. |
+| Prompt resumido | Revisar la implementación de T08 frente al enunciado y la especificación. Probar los casos 12 a 15 y siete entradas adicionales, cada una seguida de una expresión válida. Conservar el código que ya funciona. |
+| Respuesta de la IA | Codex comparó la salida byte por byte y observó los registros, la pila y las instrucciones ejecutadas en MARS. Añadió la prueba `3 4 +x` porque `++` por sí solo no distingue qué carácter se imprime. Las validaciones de T08 se conservaron. |
+| Decisión | Pendiente de revisión por el estudiante. |
+| Justificación | Pendiente de completar por el estudiante. |
+| Verificación | Codex verificó los 11 pares solicitados, la prueba adicional con `+x` y el cierre con `q`. Ver [evidencias de T09](../tests/evidencias/T09.md). La comprobación personal del estudiante sigue pendiente. |
+| Error de IA detectado y corrección | Codex no encontró discrepancias funcionales en los errores obligatorios. La revisión personal queda pendiente. |
+
 ## Plantilla de registro
 
 Copiar este bloque para cada interacción que se documente.
