@@ -1,7 +1,7 @@
 # Guía de defensa · Calculadora RPN en MIPS32
 
 Material de estudio sobre [src/rpn.asm](../src/rpn.asm) en el commit
-[4ea0020](https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo/commit/4ea00204300614ef73cd67e72551822d6b1666a4).
+`4ea0020`.
 Los números de línea corresponden a esa versión. Los ejercicios son propuestas
 de práctica.
 
@@ -312,18 +312,64 @@ fuera del alcance el desbordamiento general, `-2147483648 n` y
 
 ## 9. Practicar en MARS
 
-Usa una copia de estudio para los cambios en vivo. Para revisar el programa
-sin editarlo, sigue la [ejecución del README](../README.md#ejecución-en-mars-45).
-En **Execute**, identifica las instrucciones básicas correspondientes a las
-etiquetas y usa puntos de interrupción y **Run → Step** (F7).
+Abre [el programa](../src/rpn.asm) con las [instrucciones del README](../README.md#ejecución-en-mars-45)
+y ensambla con **F3**. En **Execute → Text Segment**, marca la casilla **Bkpt**
+de la instrucción que quieras observar. Usa **F5** para llegar a la pausa y
+**F7** para ejecutar una instrucción básica. En una pseudoinstrucción, vuelve
+a pulsar F7 hasta llegar a la siguiente línea del fuente. Una pausa ocurre
+antes de ejecutar la instrucción marcada.
 
-| Dónde detenerse | Qué predecir antes de avanzar |
+### Primera pasada · seguir una resta
+
+Escribe `125 7 -` cuando aparezca el prompt. Observa **Registers** y **Data
+Segment**. Usa direcciones hexadecimales y valores decimales para los
+operandos. Con la configuración predeterminada, `buffer` comienza en
+`0x10010000`, `pila_rpn` en `0x10010080`, `cantidad` en `0x10010180` y
+`jump_table` en `0x10010184`. Para ver el marco, cambia la zona de memoria a
+la del stack cerca de `$sp`.
+
+Los valores siguientes son predicciones para contrastar con la ejecución.
+Conviene dividir las pausas en dos recorridos si hay demasiadas.
+
+| Pausa en el fuente | Qué comprobar |
 | --- | --- |
-| `leer_token`, línea 128 | Dirección de `$s0`, byte actual y `cantidad` en **Data Segment**. |
-| `fin_numero`, línea 370 | Valor en `$v0` y carácter apuntado por `$v1` si no es nulo. |
-| `despacho`, líneas 177–186 | Índice, desplazamiento y cambio de significado de `$t2` al ejecutar `lw`. |
-| `op_swap`, líneas 199–209 | Orden de los dos `pop` y por qué se preservan dos valores. |
-| `fin_evaluar`, líneas 332–338 | Par de retorno y restauración de `$s0–$s2`, `$ra` y `$sp`. |
+| 39, después de `init_tabla` | `$sp` bajó de `0x7fffeffc` a `0x7fffefec`. La primera palabra de la tabla apunta a `op_invalido`. La de `-` apunta a `op_resta`. |
+| 56, antes de `jal evaluar` | Anota `$s0`, `$s1`, `$s2` y `$sp`. El buffer contiene los bytes 49, 50, 53, 32, 55, 32, 45, 10 y 0. |
+| 129, primera lectura | `$s0` apunta al primer dígito, `cantidad = 0` y `$sp = 0x7fffefdc`. El retorno a `main` se guardó en `8($sp)`. Desmarca esta pausa para evitar detenerte en cada espacio. |
+| 371, retorno de `parse_numero` | Primero `$v0 = 125` y `$v1 = buffer + 3`. En la segunda llamada son 7 y `buffer + 5`. Ambos cursores apuntan a espacios. |
+| 386, retorno de `push` | En las dos primeras visitas, la pila activa pasa de `[125]` a `[125, 7]`. Las dos palabras distan cuatro bytes. |
+| 185 y 186, despacho | Para `-`, 45 − 32 = 13 y 13 × 4 = 52. Antes de `lw`, `$t2 = 0x100101b8`. Después contiene la dirección de código de `op_resta`. Con F7 sobre `jr`, comprueba que el PC llega a la línea 238 sin cambiar `$ra`. |
+| 404, cada retorno de `pop` | Salen primero 7 y luego 125. El contador baja a 1 y a 0. Los bytes que permanecen en memoria ya no representan elementos activos. |
+| 243, antes de `subu` | `$s1 = 7` y `$v0 = 125`. Con F7, `$a0` pasa a 118. Se apila 118 y el último `pop` lo retira como resultado. |
+| 333 y 57, salida de `evaluar` | `$v0 = 118`, `$v1 = 0` y `cantidad = 0`. Sigue las restauraciones hasta `jr $ra`. En la línea 57 compara los tres `$s` y `$sp` con la línea 56 antes de que `main` los reutilice. |
+
+**Referencia medida por Codex.** Al ejecutar solo `125 7 -` y `q` por terminal,
+MARS mostró 118 y después la despedida. Al terminar, `$sp = 0x7fffeffc` y
+`cantidad = 0`, aunque las dos primeras palabras de la pila aún contenían
+118 y 7. La entrada de la resta en `0x100101b8` contenía `0x004002f8`.
+Estas direcciones corresponden al fuente de T11 con la memoria predeterminada.
+
+### Segunda pasada · cambios de orden, errores y límites
+
+Desmarca las pausas anteriores y deja la línea 57 para ver los retornos.
+Agrega la pausa indicada en cada fila. Continúa con F5 en la misma sesión.
+
+| Entrada | Pausa y observación esperada |
+| --- | --- |
+| `3 8 s -` | En 206, `$s1 = 8` y `$s2 = 3`. Tras los dos `push` queda `[8, 3]`. La resta produce 5. |
+| `8 0 /` | En 292, `$s1 = 0`. F7 lleva al error sin ejecutar `div`. En 57, `$v1 = 3` y el marco de `evaluar` ya se liberó. |
+| `6 7 *` | En 129 comprueba que el contador empieza en cero. El resultado es 42. |
+| `-2147483648` y luego `2147483648` | En 371, la magnitud válida como patrón de bits es `0x80000000`. La ruta de 149 acepta el mínimo negativo. La de 153 rechaza el positivo con código 6. |
+| `7 -2 -` | En 174 se salta el signo del segundo token. El último `-` sí llega al despacho y la resta produce 9. |
+| `q` | En 108, `$sp` vuelve al valor inicial. La syscall 10 finaliza el programa. |
+
+**Prioridad de estudio.** Primero explica `jal`, `jr` y la restauración del
+marco en una salida normal y otra con error. Luego distingue `la`, `lw` y
+`sw` en la tabla y la pila. Por último, sigue `lb`, `bgtu` y `sll` en la
+conversión y compara `mflo` con `mfhi` en división y resto.
+
+Anota lo que observaste, incluso si difiere de la predicción. Usa esos datos
+en la [bitácora](IA.md) indicando la fecha real de la comprobación.
 
 ### Posibles preguntas de defensa
 

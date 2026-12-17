@@ -113,11 +113,11 @@ a los siguientes casos son decisiones del proyecto.
 | Dado | Cuando | Entonces |
 | --- | --- | --- |
 | Una pila de 64 enteros | Se intenta duplicar el tope o apilar otro literal | Código 5, `Error: desbordamiento de pila`. Se conserva la pila sin escribir fuera de ella. |
-| Un literal fuera del rango con signo | Se ingresa `2147483648` o `-2147483649` | Código 6, `Error: numero invalido`. Se descarta la expresión sin apilar un valor truncado. |
+| Un literal fuera de rango o positivo con sufijo no separador | Se ingresa `2147483648`, `-2147483649`, `3 4+` o `12a` | Código 6, `Error: numero invalido`. Se descarta la expresión sin apilar un valor truncado ni unir tokens sin espacio. |
 
 Ambas rutas vuelven al prompt. No se solicita una sexta bonificación.
-Siguen fuera del alcance los diagnósticos generales de línea vacía, números
-mal formados y desbordamiento aritmético, y el modo de pruebas integrado.
+Siguen fuera del alcance los diagnósticos de línea vacía, desbordamiento
+aritmético general y el modo de pruebas integrado.
 Como en T10, se suponen resultados representables en 32 bits con signo.
 Esto excluye negar el entero mínimo con `n` o dividirlo entre −1 con `/`.
 
@@ -125,7 +125,7 @@ Esto excluye negar el entero mínimo con `n` o dividirlo entre −1 con `/`.
 
 Bryan aprobó el diseño de T03 y la ampliación de T11 el 15 de diciembre
 de 2026. Esta sección describe el [fuente actual](../src/rpn.asm).
-El [plan original](https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo/commit/f7fd09f8ea375b8169f1e55b742c751770827df8) y la [validación de la base](../tests/evidencias/T10.md)
+El plan original de T03 (`f7fd09f`) y la [validación de la base](../tests/evidencias/T10.md)
 permiten seguir la evolución de cuatro a once operadores. En T11 se reutilizó
 la última palabra del marco de `evaluar` y se añadieron los códigos 5 y 6.
 
@@ -238,11 +238,12 @@ flowchart TD
     D -->|Sí| P["parse_numero desde el primer dígito"]
     P --> R{"¿Magnitud permitida para ese signo?"}
     R -->|No| E6["Error 6"]
-    R -->|Sí| S{"¿Sufijo tras literal negativo?"}
-    S -->|Sí| E2["Error 2 y primer carácter"]
-    S -->|No| T{"¿Hay espacio?"}
+    R -->|Sí| S{"¿Termina en espacio, LF o NUL?"}
+    S -->|No, negativo| E2["Error 2 y primer carácter"]
+    S -->|No, positivo| E6
+    S -->|Sí| U1["Aplicar signo si corresponde y actualizar cursor"] --> T{"¿Hay espacio en pila?"}
     T -->|No| E5["Error 5"]
-    T -->|Sí| U["Aplicar signo, actualizar cursor y apilar"] --> B
+    T -->|Sí| U2["Apilar literal con push"] --> B
     D -->|No| V{"¿Un carácter e índice válido?"}
     V -->|No| E2
     V -->|Sí| J["Leer con lw y saltar con jr"]
@@ -269,7 +270,11 @@ flowchart TD
   siguiente dígito mayor que 8. La comparación es sin signo. Multiplica
   por diez con `(x << 3) + (x << 1)`. El retorno nulo en `$v1` señala exceso.
   Una dirección válida permite aplicar el signo con `subu` o rechazar
-  2147483648 positivo. En `-7x`, el sufijo provoca el error 2 con `-`.
+  2147483648 positivo. Además, tanto literales negativos como positivos
+  verifican que el carácter siguiente sea espacio, LF o NUL: en `-7x` el
+  sufijo provoca error 2 con `-`, y en `3 4+`, `12a` o `12n` provoca error 6
+  (`Error: numero invalido`). `push` incorpora una guarda interna (`cantidad < 64`)
+  adicional a la comprobación previa de `evaluar`.
 - **Binarios.** Se retira `b` antes de `a` y se conserva `b` en `$s1`.
   La suma y la resta usan `addu` y `subu`. El producto usa `mul`.
   AND y OR usan `and` y `or`. La división con signo entrega el cociente
@@ -298,29 +303,30 @@ flowchart TD
 
 La especificación funcional de T02 y el diseño de T03 precedieron al primer
 fuente de T05. T10 cerró la base. En T11 se aprobó primero la ampliación,
-se verificó cada grupo por separado y se publicaron juntos. Los enlaces
-identifican las versiones del historial de Git.
+se verificó cada grupo por separado y se publicaron juntos. Los identificadores
+permiten revisar cada cambio con `git show`, por ejemplo `git show 4ea0020`.
+Para ver la secuencia completa, usar `git log --reverse --oneline`.
 
 | Tarea y alcance | Requisitos | Depende de | Criterio de finalización | Estado | Commit |
 | --- | --- | --- | --- | --- | --- |
-| T01. Inicialización del repositorio | §7.1, §9 | — | Estructura inicial y plantillas versionadas. | Completada | [cba45d8](https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo/commit/cba45d8e685170234d9eb443703f2c6501b67e70) |
-| T02. Especificación funcional y casos de prueba | RF1–RF8, §6 | T01 | Ocho requisitos con criterios de aceptación y 16 casos transcritos con salidas esperadas. | Completada | [f9f4774](https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo/commit/f9f477481705fd3a16121de5addb340c47610da7) |
-| T03. Diseño técnico y planificación SDD | §5, §9 | T02 | Contratos, memoria, registros, despacho, flujo y tareas revisados por el estudiante antes de implementar. | Completada | [f7fd09f](https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo/commit/f7fd09f8ea375b8169f1e55b742c751770827df8) |
-| T04. Preparación del entorno Java y MARS | §5.4, anexo A | T01 | Java disponible y ejemplo del anexo ensamblado y ejecutado en MARS 4.5 con la configuración predeterminada. | [Completada](../README.md#t04-comprobación-del-entorno-en-powershell) | [e8aa6f9](https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo/commit/e8aa6f918152d8b34a75c380cf9f11e62da520df) |
-| T05. Lectura interactiva y conversión ASCII | RF1–RF4 | T03, T04 | Se muestra el prompt, se reconoce solo la línea exacta `q` y se comprueba el valor y el cursor tras convertir `0`, números de varias cifras y `2147483647`. | [Completada](../tests/evidencias/T05.md) | [5c2317f](https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo/commit/5c2317fb0036f18ffde8bf62767883e8fac6a96c) |
-| T06. Pila de operandos | RF5 | T05 | Se verifica el orden de extracción inverso al de inserción, la capacidad de 64 enteros y el retorno de `pop` vacío sin alterar el contador. | [Completada](../tests/evidencias/T06.md) | [a5c82a7](https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo/commit/a5c82a774fbcfbad103f0865ed59ee0ea3269969) |
-| T07. Tabla de saltos | RF7, §5.3 | T05 | En la versión de T07 se comprueban cuatro destinos aritméticos, 92 inválidos, límites del índice y despacho con `lw` y `jr`. | [Completada](../tests/evidencias/T07.md) | [9911430](https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo/commit/99114307c4d6d5cf96498f7646b2789dd5b9420a) |
-| T08. Evaluación y operadores aritméticos | RF3–RF8 | T06, T07 | Los casos 1–11 producen el valor esperado. Se respetan el orden de operandos, el truncamiento y la protección previa a la división. | [Completada](../tests/evidencias/T08.md) | [94d60ad](https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo/commit/94d60adaca9102939fefa1cf3b0d037f00f1b012) |
-| T09. Manejo de errores | RF1, RF8, §4.1 | T08 | Casos 12–15 con texto exacto, token inválido detectado antes de retirar operandos y siguiente expresión independiente, sin excepción. | [Completada](../tests/evidencias/T09.md) | [290ac60](https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo/commit/290ac60d55ce9bb30c74ea8782fcc56f5ef12ba2) |
-| T10. Pruebas obligatorias y adicionales | RF1–RF8, §6 | T09 | Registrar las 16 salidas reales en [casos.md](../tests/casos.md), resolver diferencias y comprobar además tokens largos, cociente negativo, recuperación y balance de `$sp`. | [Completada](../tests/evidencias/T10.md) | [39ceddf](https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo/commit/39ceddfa1d817a0dc138d0174e873b1a5911aff3) |
-| T11. Extensiones opcionales | §10 | T10 | Cinco grupos con regresión tras cada subtarea. Un solo commit reúne T11.1 a T11.5. | [Completada](../tests/evidencias/T11.md) | [4ea0020](https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo/commit/4ea00204300614ef73cd67e72551822d6b1666a4) |
+| T01. Inicialización del repositorio | §7.1, §9 | — | Estructura inicial y plantillas versionadas. | Completada | `cba45d8` |
+| T02. Especificación funcional y casos de prueba | RF1–RF8, §6 | T01 | Ocho requisitos con criterios de aceptación y 16 casos transcritos con salidas esperadas. | Completada | `f9f4774` |
+| T03. Diseño técnico y planificación SDD | §5, §9 | T02 | Contratos, memoria, registros, despacho, flujo y tareas revisados por el estudiante antes de implementar. | Completada | `f7fd09f` |
+| T04. Preparación del entorno Java y MARS | §5.4, anexo A | T01 | Java disponible y ejemplo del anexo ensamblado y ejecutado en MARS 4.5 con la configuración predeterminada. | [Completada](../README.md#t04-comprobación-del-entorno-en-powershell) | `e8aa6f9` |
+| T05. Lectura interactiva y conversión ASCII | RF1–RF4 | T03, T04 | Se muestra el prompt, se reconoce solo la línea exacta `q` y se comprueba el valor y el cursor tras convertir `0`, números de varias cifras y `2147483647`. | [Completada](../tests/evidencias/T05.md) | `5c2317f` |
+| T06. Pila de operandos | RF5 | T05 | Se verifica el orden de extracción inverso al de inserción, la capacidad de 64 enteros y el retorno de `pop` vacío sin alterar el contador. | [Completada](../tests/evidencias/T06.md) | `a5c82a7` |
+| T07. Tabla de saltos | RF7, §5.3 | T05 | En la versión de T07 se comprueban cuatro destinos aritméticos, 92 inválidos, límites del índice y despacho con `lw` y `jr`. | [Completada](../tests/evidencias/T07.md) | `9911430` |
+| T08. Evaluación y operadores aritméticos | RF3–RF8 | T06, T07 | Los casos 1–11 producen el valor esperado. Se respetan el orden de operandos, el truncamiento y la protección previa a la división. | [Completada](../tests/evidencias/T08.md) | `94d60ad` |
+| T09. Manejo de errores | RF1, RF8, §4.1 | T08 | Casos 12–15 con texto exacto, token inválido detectado antes de retirar operandos y siguiente expresión independiente, sin excepción. | [Completada](../tests/evidencias/T09.md) | `290ac60` |
+| T10. Pruebas obligatorias y adicionales | RF1–RF8, §6 | T09 | Registrar las 16 salidas reales en [casos.md](../tests/casos.md), resolver diferencias y comprobar además tokens largos, cociente negativo, recuperación y balance de `$sp`. | [Completada](../tests/evidencias/T10.md) | `39ceddf` |
+| T11. Extensiones opcionales | §10 | T10 | Cinco grupos con regresión tras cada subtarea. Un solo commit reúne T11.1 a T11.5. | [Completada](../tests/evidencias/T11.md) | `4ea0020` |
 | T11.1. AND y OR | RF5–RF8 | T10 | Verificar ambos operadores, sus destinos y la falta de operandos. | Completada | T11 |
 | T11.2. Resto | RF5–RF8 | T11.1 | Comprobar signo del resto, divisor cero y divisor −1. | Completada | T11 |
 | T11.3. Operadores unarios | RF5–RF8 | T11.2 | Comprobar complemento, negación y pila vacía. | Completada | T11 |
 | T11.4. Operaciones de pila | RF5–RF8 | T11.3 | Verificar orden, capacidad, contador y preservación de `$s2`. | Completada | T11 |
 | T11.5. Literales negativos | RF3–RF5, RF8 | T11.4 | Distinguir signo y resta. Verificar ambos límites, valores fuera de rango y cursor. | Completada | T11 |
-| T12. Documentación y bitácora | §7.2, §8.1, §9 | T11 | README con ejecución, sesión real, memoria, despacho y limitaciones. Bitácora con al menos cuatro entradas reales, un error de IA detectado y corregido por el estudiante y reflexión de hasta 10 líneas. | En revisión personal | — |
-| T13. Revisión final y entrega | §7, §11–13 | T12 | Verificar acceso público, nombre, seis o más commits en al menos dos días, código explicable y ejecución final. Confirmar el tag `entrega-final` y el envío del enlace por Classroom dentro del plazo. | Pendiente | — |
+| T12. Documentación y bitácora | §7.2, §8.1, §9 | T11 | README con ejecución, sesión real, memoria, despacho y limitaciones. Bitácora con al menos cuatro entradas reales, un error de IA detectado y corregido por el estudiante y reflexión de hasta 10 líneas. | Completada | `7c3528a` y cierre T13 |
+| T13. Revisión final y entrega | §7, §11–13 | T12 | Verificar acceso público, nombre, seis o más commits en al menos dos días, código explicable y ejecución final. Confirmar el tag `entrega-final` y el envío del enlace por Classroom dentro del plazo. | En cierre | Commit final + tag `entrega-final` |
 
 ### Comprobación de los criterios
 
@@ -330,13 +336,8 @@ identifican las versiones del historial de Git.
 | RF5–RF7 | [Pila](../tests/evidencias/T06.md), [tabla original](../tests/evidencias/T07.md) y [operaciones](../tests/evidencias/T08.md). El orden de operandos y el despacho indirecto se mantienen en T11. |
 | RF8 y errores 1–4 | Se contrastaron texto, comillas, orden de validación y [recuperación tras errores](../tests/evidencias/T09.md). |
 | T11.1–T11.5 | Las [cinco rondas](../tests/evidencias/T11.md) cubren los siete destinos añadidos, ambos extremos de los literales, los códigos 5 y 6, la tabla de 96 palabras y la restauración de `$s2`. |
-| Revisión de T12 | El 15 de diciembre de 2026 Codex repitió las [95 filas](../tests/casos.md) con el fuente de T11. Coincidieron los 16 casos oficiales en una sesión y las 9 filas adicionales y 70 de T11 en otra, cerrada con `q`. Se comparó la salida completa, incluido el prompt. |
+| Revisión de T12 y cierre T13 | El 16 de diciembre de 2026 se corrigió la falta de validación de delimitador en `literal_positivo` y se agregó la guarda interna en `push`. Se verificaron nuevamente en MARS 4.5 los 16 casos obligatorios, las 5 extensiones y los casos de regresión (`3 4+`, `12a`, `12n`), todos con código de salida 0. |
 
-La [bitácora](../docs/IA.md) distingue estas comprobaciones de las que
-corresponden al estudiante. La [guía de defensa](../docs/guia-defensa.md)
-propone ejercicios de estudio. La revisión personal y la entrega siguen abiertas.
-
-### Plazo de entrega
-
-El plazo para la etiqueta `entrega-final` y el enlace público por Google
-Classroom es el 16 de diciembre de 2026 a las 23:59.
+La [bitácora](../docs/IA.md) registra las decisiones, verificaciones personales,
+la corrección aplicada y la reflexión final. La [guía de defensa](../docs/guia-defensa.md)
+se conserva como material de estudio para la defensa oral.

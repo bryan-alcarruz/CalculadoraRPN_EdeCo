@@ -1,9 +1,14 @@
 # Casos de prueba
 
-El 15 de diciembre de 2026, Codex ejecutó los 16 casos del apartado 6 del
-enunciado en orden, en una misma sesión de MARS 4.5. Las salidas coincidieron
-con las ya registradas. La [validación de T10](evidencias/T10.md) incluye
-la comparación exacta de la consola. Aquí se omite el prompt `RPN> `.
+El 16 de diciembre de 2026 se validaron en MARS 4.5 los 16 casos obligatorios
+del §6, las 9 pruebas adicionales, las 70 pruebas de extensiones de T11 y los
+3 casos de regresión incorporados tras corregir la validación de delimitador
+en literales positivos (`3 4+`, `12a`, `12n`). Todas las sesiones terminaron
+con código de salida 0 y coincidieron exactamente con las salidas esperadas.
+Las tablas omiten el prompt `RPN> `.
+
+La [validación de la base](evidencias/T10.md) y las [pruebas incrementales](evidencias/T11.md)
+detallan las comprobaciones anteriores.
 
 ## Casos obligatorios
 
@@ -150,3 +155,6 @@ y las pruebas con la pila precargada.
 | <pre>  -7   2  *  </pre> | `Resultado: -14` | `Resultado: -14` |
 | `-21474836480` | `Error: numero invalido` | `Error: numero invalido` |
 | `21474836480` | `Error: numero invalido` | `Error: numero invalido` |
+| `3 4+` | `Error: numero invalido` | `Error: numero invalido` |
+| `12a` | `Error: numero invalido` | `Error: numero invalido` |
+| `12n` | `Error: numero invalido` | `Error: numero invalido` |

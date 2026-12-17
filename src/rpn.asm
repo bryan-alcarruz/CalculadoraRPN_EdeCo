@@ -1,5 +1,5 @@
 # PEP 3 - Calculadora RPN | Bryan Alcarruz
-# T11: calculadora de enteros de 32 bits con tabla de saltos.
+# Calculadora de enteros de 32 bits con tabla de saltos.
 
 .data
 .align 2
@@ -113,7 +113,7 @@ terminar:
 # Entrada: $a0 apunta a la cadena terminada en LF o NUL.
 # Salidas: $v1 = 0 con resultado en $v0, o error 1 (faltan operandos),
 # 2 (operador invalido, caracter en $v0), 3 (division por cero),
-# 4 (sobran operandos), 5 (pila llena) o 6 (literal fuera de rango).
+# 4 (sobran operandos), 5 (pila llena) o 6 (numero invalido).
 # Modifica: $a0, $v0, $v1, $t0-$t2, $s0-$s2, $ra, $sp, HI/LO y pila RPN.
 # Preserva: $s0-$s2 y $ra en un marco de 16 bytes. Salida comun.
 evaluar:
@@ -151,6 +151,11 @@ aplicar_signo:
 
 literal_positivo:
     bltz  $v0, numero_invalido  # La magnitud 2147483648 solo admite signo menos.
+    # Un literal positivo tambien debe terminar en espacio, LF o NUL.
+    lbu   $t1, 0($v1)
+    beqz  $t1, apilar_literal
+    beq   $t1, 10, apilar_literal
+    bne   $t1, 32, numero_invalido
 
 apilar_literal:
     move  $s0, $v1          # Ya apunta al separador o al fin de la linea.
@@ -371,18 +376,20 @@ fin_numero:
     jr    $ra
 
 # push (hoja)
-# Proposito: apilar un entero en pila_rpn. Requiere cantidad < 64.
+# Proposito: apilar un entero en pila_rpn si hay espacio (cantidad < 64).
 # Entrada: $a0 contiene el entero.
 # Salidas: sin valor de retorno. Actualiza pila_rpn y cantidad.
 # Modifica: $t0, $t1 y $t2. No usa el stack del sistema.
 push:
     lw    $t0, cantidad
-    sll   $t1, $t0, 2       # Indice libre * 4 bytes por entero.
+    bge   $t0, 64, push_fin     # Guarda interna para no escribir fuera de pila_rpn.
+    sll   $t1, $t0, 2           # Indice libre * 4 bytes por entero.
     la    $t2, pila_rpn
     addu  $t2, $t2, $t1
     sw    $a0, 0($t2)
     addiu $t0, $t0, 1
     sw    $t0, cantidad
+push_fin:
     jr    $ra
 
 # pop (hoja)

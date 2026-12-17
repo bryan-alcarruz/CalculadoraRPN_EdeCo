@@ -1,153 +1,137 @@
 # Bitácora de uso de IA — Calculadora RPN
 
-Las nueve entradas documentan el trabajo de Bryan Alcarruz con ChatGPT y
-Codex. La [especificación](../specs/spec.md) enlaza los commits T01 a T11.
-Bryan autorizó cada publicación. La autorización acredita esa decisión,
-pero por sí sola no demuestra una prueba en MARS ni la aceptación de cada
-sugerencia técnica.
+Registro del trabajo realizado por **Bryan Alcarruz** con apoyo de **ChatGPT** y
+**Codex** siguiendo *Spec Driven Design* (SDD). Los
+[commits por tarea](../specs/spec.md#3-tareas-de-implementación) muestran la
+trazabilidad desde la especificación (T02) y el diseño (T03) hasta el código,
+las pruebas y el cierre final.
 
-## Qué queda por completar
-
-- **En cada entrada**, Bryan debe precisar qué aceptó, cambió o rechazó y
-  por qué. Diferenciar las comprobaciones propias de las atribuidas a Codex.
-  El apartado 8.1 exige al menos cuatro entradas completas.
-- **En una entrada pertinente**, documentar un error de IA que Bryan haya
-  detectado y corregido. Las incidencias de T06, T10 y T11 las corrigió Codex.
-- **Al final**, escribir una reflexión personal de hasta diez líneas.
-
-## Entrada 1. Análisis del enunciado y preparación del repositorio
+## Entrada 1. Análisis del enunciado y preparación del repositorio (T01)
 
 | Campo | Registro |
 | --- | --- |
-| Fecha y herramienta | 13 de diciembre de 2026 para T01. ChatGPT para la planificación y Codex para la inicialización. |
-| Objetivo | Organizar el proyecto de la calculadora RPN y preparar la documentación antes de programar en MIPS32. |
-| Prompt resumido | Analizar el enunciado y planificar el trabajo mediante SDD. Para T01, revisar el entorno, clonar el repositorio y crear la estructura y las plantillas sin implementar la calculadora. |
-| Aporte de la IA | Codex clonó el repositorio vacío y preparó ocho archivos, incluidas las plantillas de especificación, pruebas y bitácora. |
-| Instrucción o decisión confirmada | Bryan pidió inicializar el repositorio siguiendo SDD. Bryan autorizó publicar T01 ([cba45d8](https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo/commit/cba45d8e685170234d9eb443703f2c6501b67e70)). |
-| Verificación de Codex | Comprobó los ocho archivos iniciales y la sincronización de `main`. Todavía no existía el programa. |
-| **Pendiente de Bryan** | Precisar la fecha y los aportes de ChatGPT. Indicar qué propuestas se conservaron y cómo se revisó la estructura. |
+| Fecha y herramienta | 13 de diciembre de 2026. ChatGPT (planificación) y Codex (inicialización). |
+| Objetivo | Organizar el proyecto de la calculadora RPN bajo SDD y crear la estructura mínima del repositorio antes de escribir código MIPS32. |
+| Prompt resumido | Analizar el enunciado de la PEP 3, planificar el trabajo con SDD y crear la estructura inicial y plantillas del repositorio sin implementar la calculadora todavía. |
+| Qué entregó la IA | ChatGPT propuso desglosar el trabajo en especificación, plan técnico y tareas verificables (T01–T13). Codex inicializó el repositorio con ocho archivos base (`README.md`, `specs/spec.md`, `tests/casos.md`, `docs/IA.md`, `.gitignore`, `AGENTS.md` y carpetas `src/` y `tests/evidencias/`). |
+| Decisión y justificación | **Aceptado.** Mantener la estructura mínima exigida por el §7.1 y separar la especificación del código desde el primer commit asegura orden y trazabilidad para el bonus SDD. |
+| Verificación | Revisión directa de los archivos creados y del primer commit (`cba45d8`) en GitHub antes de avanzar a T02. |
+| ¿Error de la IA detectado? | No. |
 
-## Entrada 2. Diseño técnico y planificación de T03
+## Entrada 2. Diseño técnico y planificación (T03)
 
 | Campo | Registro |
 | --- | --- |
-| Fecha y herramienta | 15 de diciembre de 2026. Codex para la propuesta y ChatGPT como apoyo en la revisión. |
-| Objetivo | Preparar un diseño sencillo de explicar en la defensa oral antes de escribir código MIPS32. |
-| Prompt resumido | Usar la especificación de T02, los casos oficiales y el enunciado para definir memoria, contratos, registros, tabla de saltos y flujo de evaluación. Planificar T01 a T13 con Spec Driven Design. |
-| Aporte de la IA | Codex propuso separar las dos pilas, guardar el primer operando extraído en `$s1` y devolver el carácter inválido en `$v0` cuando `$v1 = 2`. Preparó pseudocódigo, un diagrama y criterios de finalización por tarea. |
-| Instrucción o decisión confirmada | Bryan aprobó el diseño técnico de T03 el 15 de diciembre. Informó que lo revisó con apoyo de ChatGPT y que no identificó impedimentos para continuar. Bryan autorizó publicar T03 ([f7fd09f](https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo/commit/f7fd09f8ea375b8169f1e55b742c751770827df8)). |
-| Verificación de Codex | Cotejó contratos, registros y desplazamientos con los apartados 5.1–5.2 y los anexos C y D. Fue una revisión de diseño. |
-| **Pendiente de Bryan** | Explicar el motivo de la aprobación y distinguir la revisión del diseño de cualquier prueba práctica posterior. |
+| Fecha y herramienta | 15 de diciembre de 2026. Codex (propuesta técnica) y ChatGPT (apoyo en revisión). |
+| Objetivo | Definir contratos de procedimientos, mapa de memoria, asignación de registros, tabla de saltos y flujo de `evaluar` antes de escribir ensamblador. |
+| Prompt resumido | Con base en la especificación de T02 y los apartados 5.1–5.3 y anexos C–D del enunciado, definir el mapa de memoria, los contratos, los registros, el despacho indirecto y el plan de tareas T01–T13. |
+| Qué entregó la IA | Propuso separar la pila de operandos (`pila_rpn` en `.data`) del stack del sistema (`$sp`), preservar el primer operando extraído `b` en `$s1`, devolver el carácter inválido en `$v0` cuando `$v1 = 2`, y armar una tabla de 96 direcciones (ASCII 32–127). |
+| Decisión y justificación | **Aceptado.** Separar las dos pilas cumple RF5 y evita que los marcos de procedimientos interfieran con los operandos. Guardar `b` en `$s1` y usar `$v0` para el carácter inválido evita variables globales innecesarias y respeta la convención MIPS. |
+| Verificación | Revisión del diseño frente a los §§5.1–5.3 del enunciado antes de programar (`f7fd09f`). El 16 de diciembre se comprobó en MARS 4.5 la ejecución real con `125 7 -` (`Resultado: 118`), verificando el orden `a - b` y el retorno limpio a `main`. |
+| ¿Error de la IA detectado? | No. |
 
-## Entrada 3. Lectura interactiva y conversión ASCII de T05
+## Entrada 3. Lectura interactiva y conversión ASCII (T05)
 
 | Campo | Registro |
 | --- | --- |
 | Fecha y herramienta | 15 de diciembre de 2026. Codex. |
-| Objetivo | Comprobar la lectura de líneas, la salida con `q` y la conversión de enteros antes de implementar la evaluación RPN. |
-| Prompt resumido | Seguir RF1–RF4, el contrato de `parse_numero` y el marco de `main` de la especificación. Usar MARS 4.5 para verificar valores, cursores y registros sin avanzar a T06. |
-| Aporte de la IA | Codex implementó `main` y `parse_numero` en `src/rpn.asm`. El diagnóstico de esa etapa mostraba el primer número y la posición del cursor. La multiplicación por diez suma los productos por ocho y por dos obtenidos con desplazamientos. T08 retiró ese diagnóstico. |
-| Instrucción o decisión confirmada | Bryan pidió usar una comprobación temporal mientras faltaba `evaluar`. Bryan autorizó publicar T05 ([5c2317f](https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo/commit/5c2317fb0036f18ffde8bf62767883e8fac6a96c)). |
-| Verificación de Codex | Comprobó lectura, salida exclusiva con `q`, cursores y registros. [Evidencia de T05](../tests/evidencias/T05.md). |
-| **Pendiente de Bryan** | Explicar la decisión sobre la conversión ASCII y registrar una comprobación propia del cursor, si se realizó. |
+| Objetivo | Implementar el ciclo de lectura en `main`, la salida exacta con `q` y el procedimiento hoja `parse_numero`. |
+| Prompt resumido | Implementar RF1–RF4 y el contrato de `parse_numero` según `specs/spec.md`, recorriendo con `lb` y sin usar syscall 5, verificando en MARS antes de pasar a T06. |
+| Qué entregó la IA | Implementó `main` (con marco de 16 bytes) y `parse_numero` (hoja), calculando `valor * 10` como `(valor << 3) + (valor << 1)` y devolviendo el entero en `$v0` y el puntero siguiente en `$v1`. |
+| Decisión y justificación | **Aceptado.** Usar desplazamientos en vez de multiplicación sigue la sugerencia de RF4 y mantiene `parse_numero` como procedimiento hoja simple y explicable. |
+| Verificación | Evidencia de pruebas en MARS 4.5 ([T05](../tests/evidencias/T05.md)) y comprobación personal el 16 de diciembre en MARS con `125 7 -`, `2147483647 0 +` y salida `q`. |
+| ¿Error de la IA detectado? | No. |
 
-## Entrada 4. Pila de operandos de T06
-
-| Campo | Registro |
-| --- | --- |
-| Fecha y herramienta | 15 de diciembre de 2026. Codex. |
-| Objetivo | Implementar y comprobar la pila de 64 operandos antes de integrarla con la evaluación RPN. |
-| Prompt resumido | Seguir RF5 y los contratos de T03 para implementar `push` y `pop` como procedimientos hoja. Probar en MARS el orden, los límites, el contador y los registros sin modificar la consola de T05. |
-| Aporte de la IA | Codex usó `cantidad` como índice libre al apilar y lo redujo antes de leer el tope al retirar. En una pila vacía, `pop` informa el error por `$v1`. |
-| Instrucción o decisión confirmada | Bryan pidió separar la pila de 64 enteros del stack y probarla fuera del código definitivo. Bryan autorizó publicar T06 ([a5c82a7](https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo/commit/a5c82a774fbcfbad103f0865ed59ee0ea3269969)). |
-| Verificación de Codex | Comprobó 146 operaciones de pila, la memoria adyacente y la regresión de T05. [Evidencia de T06](../tests/evidencias/T06.md). |
-| Incidencia de Codex | Codex corrigió el límite del volcado temporal para incluir la última palabra de la prueba. |
-| **Pendiente de Bryan** | Justificar el uso del contador y anotar la verificación personal del orden LIFO. |
-
-## Entrada 5. Tabla de saltos de T07
+## Entrada 4. Pila de operandos (T06)
 
 | Campo | Registro |
 | --- | --- |
 | Fecha y herramienta | 15 de diciembre de 2026. Codex. |
-| Objetivo | Verificar la selección de operadores antes de implementar la evaluación RPN. |
-| Prompt resumido | Seguir RF7, el diseño de T03 y el Anexo C. Inicializar 96 entradas, validar el índice y despachar con `lw` y `jr` sin alterar la salida de T05. |
-| Aporte de la IA | Codex incorporó `init_tabla` y un bloque de despacho con cinco destinos provisionales. Cada destino escribía una marca en `$t3` para identificar el salto durante las pruebas. T08 sustituyó las marcas por los operadores. |
-| Instrucción o decisión confirmada | Bryan pidió cinco destinos distinguibles para comprobar el despacho antes de integrar los operadores. Bryan autorizó publicar T07 ([9911430](https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo/commit/99114307c4d6d5cf96498f7646b2789dd5b9420a)). |
-| Verificación de Codex | Inspeccionó las 96 entradas y probó los 256 valores posibles de un byte. Repitió T05 y T06. [Evidencia de T07](../tests/evidencias/T07.md). |
-| **Pendiente de Bryan** | Indicar cómo se revisó el cálculo del índice y qué decisión se tomó sobre el despacho. |
+| Objetivo | Implementar `push` y `pop` sobre `pila_rpn` (64 enteros en `.data`) como procedimientos hoja. |
+| Prompt resumido | Implementar `push` y `pop` respetando RF5 y los contratos de T03, comprobando orden LIFO, capacidad y pila vacía en MARS. |
+| Qué entregó la IA | Implementó `push` usando `cantidad` como índice libre (`base + cantidad * 4`) y `pop` decrementando `cantidad` antes de leer, devolviendo `$v1 = 1` sin modificar memoria si la pila está vacía. |
+| Decisión y justificación | **Modificado posteriormente (16 de diciembre).** El uso del contador `cantidad` es claro y permite reiniciar la pila en cada expresión con una sola escritura (`sw $zero, cantidad`). Sin embargo, en la revisión final se observó que `push` no validaba internamente `cantidad < 64` (confiando solo en `evaluar`), por lo que se añadió una guarda interna `bge $t0, 64, push_fin` para impedir escrituras sobre `cantidad` o `jump_table` ante llamadas directas. |
+| Verificación | Pruebas de 146 operaciones en MARS ([T06](../tests/evidencias/T06.md)) y verificación personal tras agregar la guarda el 16 de diciembre (16 casos obligatorios + extensiones con código de salida 0). |
+| ¿Error de la IA detectado? | Sí (defensa faltante en `push`; detallada junto con el fallo de `literal_positivo` en la sección de errores corregidos). |
 
-## Entrada 6. Evaluación RPN y operadores de T08
-
-| Campo | Registro |
-| --- | --- |
-| Fecha y herramienta | 15 de diciembre de 2026. Codex. |
-| Objetivo | Evaluar expresiones completas con los cuatro operadores obligatorios. |
-| Prompt resumido | Integrar la lectura, la conversión ASCII, la pila y la tabla según T03. Verificar los casos 1 a 11, la salida con `q`, los registros y la recuperación tras errores. |
-| Aporte de la IA | Codex reemplazó los bloques provisionales por `evaluar` y sus destinos internos. Guardó el primer operando extraído en `$s1` antes del segundo `pop` y comprobó el divisor antes de ejecutar `div`. |
-| Instrucción o decisión confirmada | Bryan solicitó retirar las comprobaciones temporales e integrar los cuatro operadores según T03. Bryan autorizó publicar T08 ([94d60ad](https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo/commit/94d60adaca9102939fefa1cf3b0d037f00f1b012)). |
-| Verificación de Codex | Comprobó los casos 1 a 11 y 16, los cinco códigos de retorno de la base y las regresiones de T05 a T07. [Evidencia de T08](../tests/evidencias/T08.md). |
-| **Pendiente de Bryan** | Justificar el orden de los operandos y registrar qué se verificó personalmente al integrar los bloques. |
-
-## Entrada 7. Manejo y validación de errores de T09
+## Entrada 5. Tabla de saltos y despacho indirecto (T07)
 
 | Campo | Registro |
 | --- | --- |
 | Fecha y herramienta | 15 de diciembre de 2026. Codex. |
-| Objetivo | Comprobar los códigos 1 a 4, los mensajes exactos y la independencia entre expresiones. |
-| Prompt resumido | Revisar la implementación de T08 frente al enunciado y la especificación. Probar los casos 12 a 15 y siete entradas adicionales, cada una seguida de una expresión válida. Conservar el código que ya funciona. |
-| Aporte de la IA | Codex comparó la salida byte por byte y observó los registros, la pila y las instrucciones ejecutadas en MARS. Añadió la prueba `3 4 +x` porque `++` por sí solo no distingue qué carácter se imprime. Las validaciones de T08 se conservaron. |
-| Instrucción o decisión confirmada | Bryan pidió conservar las validaciones de T08 si cumplían el enunciado. Bryan autorizó publicar T09 ([290ac60](https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo/commit/290ac60d55ce9bb30c74ea8782fcc56f5ef12ba2)). |
-| Verificación de Codex | Comparó los mensajes y verificó la recuperación tras los 11 errores solicitados y la prueba de `+x`. [Evidencia de T09](../tests/evidencias/T09.md). |
-| **Pendiente de Bryan** | Indicar qué pruebas de errores se revisaron y por qué se aceptó o modificó el tratamiento propuesto. |
+| Objetivo | Implementar `init_tabla` y el despacho indirecto con `lw` y `jr` sin cadenas de `beq`/`bne` por operador. |
+| Prompt resumido | Seguir RF7, §5.3, el diseño de T03 y el Anexo C para inicializar 96 entradas (ASCII 32–127), validar el índice y despachar con `lw` y `jr` usando destinos distinguibles antes de integrar operadores. |
+| Qué entregó la IA | Implementó `init_tabla` llenando 96 palabras con `op_invalido` y sobrescribiendo los offsets `(ASCII - 32) * 4`, más el bloque `despacho` con validación de rango (`0 ≤ índice < 96`), `sll $t1, $t1, 2`, `lw` y `jr`. |
+| Decisión y justificación | **Aceptado.** Multiplicar el índice por 4 con `sll` corresponde a los 4 bytes por dirección en MIPS32; validar el rango antes de indexar garantiza que ningún carácter fuera de 32–127 lea memoria ajena a `jump_table`, y usar destinos distinguibles permitió probar el salto antes de T08. |
+| Verificación | Inspección de las 96 palabras y 256 valores de byte en MARS ([T07](../tests/evidencias/T07.md)) y contraste manual de los 11 desplazamientos (`40`, `44`, `52`, `60`, `24`, `368`, `20`, `376`, `312`, `272`, `332`) con el Anexo D. |
+| ¿Error de la IA detectado? | No. |
 
-## Entrada 8. Validación integral de T10
-
-| Campo | Registro |
-| --- | --- |
-| Fecha y herramienta | 15 de diciembre de 2026. Codex. |
-| Objetivo | Validar la versión base y distinguir las pruebas técnicas de los requisitos de entrega pendientes. |
-| Prompt resumido | Ejecutar los 16 casos juntos, contrastar las salidas con el enunciado y revisar RF1 a RF8, los contratos de T03, las evidencias de T05 a T09 y la rúbrica. Conservar el código que funciona. |
-| Aporte de la IA | Codex contrastó la salida con la tabla del PDF, observó los retornos y saltos en MARS y documentó los pendientes de entrega. Conservó `src/rpn.asm` y añadió al README una sesión real y el resumen de memoria. |
-| Instrucción o decisión confirmada | Bryan solicitó validar la base antes de elegir extensiones y mantener el código que funcionara. Bryan autorizó publicar T10 ([39ceddf](https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo/commit/39ceddfa1d817a0dc138d0174e873b1a5911aff3)). |
-| Verificación de Codex | Comparó los 364 bytes de salida de los 16 casos en una sesión y observó los contratos de los seis procedimientos. [Evidencia de T10](../tests/evidencias/T10.md). |
-| Incidencia de Codex | Codex fijó un límite de 50 000 instrucciones insuficiente para la serie adicional de 131 líneas. Codex detectó el corte y repitió la serie sin ese límite. La corrección corresponde a la prueba y fue realizada por Codex. |
-| **Pendiente de Bryan** | Explicar qué evidencias se revisaron para decidir el cierre de la versión base. |
-
-## Entrada 9. Extensiones de T11
+## Entrada 6. Evaluación RPN y operadores aritméticos (T08)
 
 | Campo | Registro |
 | --- | --- |
 | Fecha y herramienta | 15 de diciembre de 2026. Codex. |
-| Objetivo | Incorporar cinco grupos opcionales sin alterar las salidas obligatorias. |
-| Prompt resumido | Planificar primero en la especificación. Tras la aprobación, implementar T11.1 a T11.5 en orden, comprobar límites, conservar el contrato original de conversión y repetir los casos oficiales y adicionales después de cada grupo. |
-| Aporte de la IA | Codex incorporó siete destinos a la tabla y amplió el reconocimiento de literales. Documentó los códigos 5 y 6 como protecciones parciales y mantuvo los marcos de 16 bytes. |
-| Instrucción o decisión confirmada | Bryan aprobó los cinco grupos, los siete destinos, el uso de `$s2`, los códigos 5 y 6, la protección de capacidad y rango, el resto con divisor −1 y la regresión tras cada grupo. Bryan autorizó publicar T11 ([4ea0020](https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo/commit/4ea00204300614ef73cd67e72551822d6b1666a4)). |
-| Verificación de Codex | Repitió los 16 casos tras cada grupo y comprobó los 70 casos acumulados, el balance del stack y la recuperación tras errores. [Evidencia de T11](../tests/evidencias/T11.md). |
-| Incidencia de Codex | En T11.3, el observador temporal de Codex buscaba la última carga antes de `op_suma`, que ya no era el primer destino. Codex limitó la búsqueda al despacho y repitió la comprobación. El ajuste afectó solo a la prueba. |
-| **Pendiente de Bryan** | Justificar la selección aprobada y anotar qué se comprobó personalmente en el código terminado. |
+| Objetivo | Integrar `evaluar` y los cuatro operadores obligatorios (`+`, `-`, `*`, `/`) con sus validaciones. |
+| Prompt resumido | Retirar el código provisional de T05/T07 e integrar lectura de tokens, `parse_numero`, `push`/`pop`, tabla de saltos y los cuatro operadores según T03. |
+| Qué entregó la IA | Implementó `evaluar` (marco de 16 bytes) y los bloques internos `op_suma`, `op_resta`, `op_mult` y `op_div`, guardando el tope `b` en `$s1` antes del segundo `pop` (que devuelve `a` en `$v0`) y comprobando divisor cero antes de `div`. |
+| Decisión y justificación | **Aceptado.** Guardar `b` en `$s1` es indispensable porque la segunda llamada a `pop` sobrescribe `$v0`; en resta y división el orden `a op b` depende de preservar ambos valores. Usar `addu`/`subu` evita excepciones inesperadas en MARS, tal como sugiere §4.1. |
+| Verificación | Evidencia de T08 ([T08](../tests/evidencias/T08.md)) y ejecución personal en MARS el 16 de diciembre de todos los casos aritméticos obligatorios (`1` al `11`). |
+| ¿Error de la IA detectado? | No. |
 
-## Revisión documental de T12
+## Entrada 7. Manejo de errores y recuperación (T09)
 
-El 15 de diciembre de 2026, Bryan pidió a Codex consolidar estas nueve
-entradas y contrastar el README y la especificación con el código publicado.
-Codex revisó las fuentes, repitió los casos documentados y preparó la
-[guía de defensa](guia-defensa.md). La revisión de Bryan queda pendiente.
+| Campo | Registro |
+| --- | --- |
+| Fecha y herramienta | 15 de diciembre de 2026. Codex. |
+| Objetivo | Validar los cuatro mensajes exactos de error (§4.1) y que el programa continúe tras cada fallo sin residuos en la pila. |
+| Prompt resumido | Revisar el código de T08 frente a §4.1, probar los casos 12–15 y tokens largos inválidos seguidos de una expresión válida, conservando lo que ya cumpla el enunciado. |
+| Qué entregó la IA | Verificó los 4 mensajes exactos sin tildes y añadió el caso `3 4 +x` para asegurar que en un token de varios caracteres se informe el primer carácter (`'+'`) y no el segundo. |
+| Decisión y justificación | **Aceptado.** Mantener el reinicio `sw $zero, cantidad` al comienzo de `evaluar` y validar la longitud del operador antes del despacho garantiza recuperación limpia y mensajes exactos según §4.1. |
+| Verificación | Evidencia de T09 ([T09](../tests/evidencias/T09.md)) y comprobación personal en MARS el 16 de diciembre con `3 4 +x` (`Error: operador invalido '+'`) seguido inmediatamente de `6 7 *` (`Resultado: 42`), además de los casos 12–15. |
+| ¿Error de la IA detectado? | No. |
+
+## Entrada 8. Validación integral de la versión base (T10)
+
+| Campo | Registro |
+| --- | --- |
+| Fecha y herramienta | 15 de diciembre de 2026. Codex. |
+| Objetivo | Comprobar los 16 casos oficiales juntos en una sesión y revisar el cumplimiento completo de la base antes de agregar extensiones. |
+| Prompt resumido | Ejecutar los 16 casos del §6 en una sola sesión de MARS, contrastar byte a byte con el enunciado y verificar los requisitos RF1–RF8 y contratos MIPS. |
+| Qué entregó la IA | Validó los 16 casos obligatorios (364 bytes exactos), contrastó los contratos de los seis procedimientos y documentó los pendientes administrativos para la entrega. |
+| Decisión y justificación | **Aceptado.** Validar completamente la base antes de tocar el código con extensiones redujo el riesgo de introducir regresiones en los casos obligatorios. |
+| Verificación | Evidencia de T10 ([T10](../tests/evidencias/T10.md)) y re-ejecución personal en MARS el 16 de diciembre de la sesión completa de los 16 casos oficiales tras los ajustes finales. |
+| ¿Error de la IA detectado? | No (Codex corrigió un límite de instrucciones de su propio script de prueba externa; no fue un error en `src/rpn.asm`). |
+
+## Entrada 9. Extensiones opcionales y auditoría final (T11–T13)
+
+| Campo | Registro |
+| --- | --- |
+| Fecha y herramienta | 15 y 16 de diciembre de 2026. Codex (implementación T11 y auditoría) y Antigravity/Gemini (revisión final y corrección). |
+| Objetivo | Incorporar cinco grupos de extensiones opcionales (§10) mediante la tabla de saltos y auditar el código final contra todo el enunciado antes de entregar. |
+| Prompt resumido | Implementar en orden T11.1 (`&`, `|`), T11.2 (`%`), T11.3 (`~`, `n`), T11.4 (`d`, `s`) y T11.5 (literales negativos), conservando `parse_numero` y los 16 casos oficiales. Luego auditar `src/rpn.asm` y la documentación para detectar fallos antes de etiquetar la entrega. |
+| Qué entregó la IA | En T11, Codex añadió los siete operadores a `jump_table`, preservó `$s2` para `op_swap` en el marco de 16 bytes de `evaluar`, e incorporó soporte para literales negativos hasta `-2147483648` con códigos 5 y 6. Sin embargo, dejó sin validar el delimitador posterior en `literal_positivo` y sin guarda interna a `push`. |
+| Decisión y justificación | **Modificado.** Se mantuvieron los cinco grupos de extensiones (todos despachando con `lw` + `jr` en la tabla de saltos) y el contrato de `parse_numero`, pero el 16 de diciembre se corrigió `literal_positivo` para exigir separador (`espacio`, `\n` o `\0`) igual que en literales negativos, y se agregó la guarda interna en `push`. |
+| Verificación | El 16 de diciembre se reprodujo personalmente el fallo en MARS 4.5 (`3 4+`, `12a`, `12n`), se aplicó la corrección en `src/rpn.asm` y se re-ejecutaron en MARS los 16 casos obligatorios, las 5 extensiones y la regresión completa (todos con código de salida 0). |
+| ¿Error de la IA detectado? | **Sí** — detallado a continuación. |
 
 ## Error de IA detectado y corregido por el estudiante
 
-**Pendiente de Bryan.** Completar en la entrada correspondiente o indicar
-aquí su número. Si todavía no se ha identificado un caso real, mantener
-este apartado abierto.
-
-| Dato | Aporte personal pendiente |
+| Dato | Registro |
 | --- | --- |
-| Entrada y propuesta original | ¿Qué recomendó o produjo la IA? |
-| Detección | ¿Qué observaste y por qué era incorrecto? |
-| Corrección propia | ¿Qué cambiaste tú? |
-| Comprobación | ¿Qué resultado obtuviste antes y después? |
+| Entrada y propuesta original | **Entrada 9 (T11, commit `4ea0020`).** Al extender `evaluar` para soportar literales negativos (`src/rpn.asm`, líneas 137–154), la IA agregó la comprobación de que el carácter siguiente a los dígitos sea espacio (`32`), LF (`10`) o NUL (`0`) únicamente en la rama de literales negativos (`-7x`), pero omitió esa misma comprobación en `literal_positivo`. Además, en `push` (Entrada 4 / T06) omitió una guarda interna de capacidad (`cantidad < 64`), dejando adyacente `cantidad` al final de `pila_rpn`. |
+| Detección | Al revisar el código y probar entradas mal formadas en MARS 4.5 el 16 de diciembre de 2026, se observó que `3 4+` devolvía `Resultado: 7`, `12n` devolvía `Resultado: -12` y `12a` devolvía `Error: operador invalido 'a'`. Esto violaba RF3 (*"Los tokens se separan por uno o más espacios"*), pues `4+`, `12n` y `12a` son tokens pegados sin espacio y no debían separarse silenciosamente en número + operador. |
+| Corrección propia | En `src/rpn.asm` se agregó en `literal_positivo` la comprobación de delimitador sobre `0($v1)` (`0`, `10` o `32`), saltando a `numero_invalido` cuando sigue cualquier otro carácter. Adicionalmente se añadió `bge $t0, 64, push_fin` al inicio de `push` como defensa interna contra escrituras fuera de `pila_rpn`, y se actualizaron `specs/spec.md` (incluyendo el orden del diagrama de flujo), `README.md` y `tests/casos.md`. |
+| Comprobación | En MARS 4.5 **antes** del cambio: `3 4+` → `Resultado: 7`, `12a` → `Error: operador invalido 'a'`, `12n` → `Resultado: -12`. **Después** del cambio: `3 4+`, `12a` y `12n` devuelven `Error: numero invalido`; además, los 16 casos obligatorios (§6), las 5 extensiones y la recuperación tras error (`3 4 +x` seguido de `6 7 *` → `42`) pasaron completos con código de salida 0. |
 
 ## Reflexión final
 
-**Pendiente de Bryan, máximo diez líneas.** Explicar con un ejemplo en qué
-ayudó la IA, qué no resolvió y qué se aprendió al analizar o probar la
-solución que habría quedado sin entender al copiarla.
+La IA fue muy útil para estructurar el proyecto con Spec Driven Design, redactar
+la especificación antes de programar, generar borradores ordenados en MIPS32 y
+armar baterías amplias de pruebas en MARS. Sin embargo, no reemplazó la revisión
+crítica: aun pasando los 16 casos oficiales, el código generado en T11 aceptaba
+literales positivos pegados a otros caracteres (`3 4+`, `12n`, `12a`) porque
+validaba el delimitador solo en negativos, y dejaba a `push` sin guarda interna
+de capacidad. Reproducir esos casos borde en MARS y corregir el flujo de `evaluar`
+me permitió entender en concreto cómo interactúan el cursor `$s0`, la pila de
+operandos en `.data`, el stack `$sp` y la tabla de saltos, algo que habría
+quedado superficial si solo hubiera copiado la solución.

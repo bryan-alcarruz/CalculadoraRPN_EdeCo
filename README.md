@@ -4,8 +4,7 @@
 
 Estructura de Computadores · Universidad de Santiago de Chile · PEP 3
 
-[CalculadoraRPN_EdeCo](https://github.com/bryan-alcarruz/CalculadoraRPN_EdeCo)
-evalúa expresiones enteras en la consola de MARS 4.5. En notación polaca
+La calculadora evalúa expresiones enteras en la consola de MARS 4.5. En notación polaca
 inversa (RPN), los operandos van antes del operador. Por ejemplo,
 `3 4 + 2 *` calcula (3 + 4) × 2 y produce 14.
 
@@ -19,7 +18,7 @@ Se necesita Java y el [JAR de MARS 4.5](https://dpetersanderson.github.io/downlo
 El JAR se guarda fuera del repositorio. Todo el programa está en `src/rpn.asm`.
 
 1. Abrir MARS con `java -jar Mars4_5.jar` desde la carpeta del JAR, si Java
-   está en el PATH. Para el entorno local de PowerShell, ver más abajo.
+   está en el PATH. En Windows también se puede usar el [comando local](#t04-comprobación-del-entorno-en-powershell).
 2. En **File → Open**, abrir `src/rpn.asm`. Usar la configuración predeterminada
    con pseudoinstrucciones permitidas y saltos retardados desactivados.
 3. Ensamblar con **Run → Assemble** (F3) y ejecutar con **Run → Go** (F5).
@@ -29,27 +28,31 @@ El JAR se guarda fuera del repositorio. Todo el programa está en `src/rpn.asm`.
 
 ### T04. Comprobación del entorno en PowerShell
 
-Desde la raíz del repositorio, ajustar las dos rutas a la instalación local.
-Estas son las usadas en Windows con Temurin 25.0.5.1, incluido en la extensión
-Java de VS Code. Si Java está en el PATH, se puede usar `$javaMARS = 'java'`.
+Desde la raíz del repositorio, definir las rutas y abrir la ventana de MARS.
+Este ejemplo usa Temurin 25.0.5.1 de la extensión Java de VS Code en Windows.
+Si Java está en el PATH, basta con asignar `$javaMARS = 'java'`.
 
 ```powershell
 $javaMARS = Join-Path $env:USERPROFILE '.vscode\extensions\redhat.java-1.59.0-win32-x64\jre\25.0.5.1-win32-x86_64\bin\java.exe'
 $carpetaMARS = Join-Path $env:USERPROFILE 'MARS'
 $jarMARS = Join-Path $carpetaMARS 'Mars4_5.jar'
+& $javaMARS -jar $jarMARS
+```
 
+Para estudiar paso a paso, seguir el [ejercicio de depuración](docs/guia-defensa.md#9-practicar-en-mars).
+Para trabajar solo en la terminal, definir las mismas variables, omitir la
+línea que abre la ventana y ejecutar lo siguiente.
+
+```powershell
 & $javaMARS -version
 & $javaMARS -jar $jarMARS h
 & $javaMARS -jar $jarMARS nc ae1 se2 a src/rpn.asm
 & $javaMARS -jar $jarMARS nc ae1 se2 src/rpn.asm
 ```
 
-El primer comando sobre el fuente solo ensambla (`a`). El segundo también
-ejecuta. `nc` omite el encabezado y `ae1` y `se2` permiten distinguir fallos
-de ensamblado y simulación. Consultar `$LASTEXITCODE` después de cada comando.
-En T04 se verificó el entorno con `hola.asm` del Anexo A. En T12, Codex
-comprobó por terminal el programa de T11. Ambos comandos sobre el fuente
-terminaron con código 0. Los pasos de la interfaz siguen el Anexo A.
+La opción `a` solo ensambla. El último comando también ejecuta el programa.
+`nc` omite el encabezado. `ae1` y `se2` distinguen los errores de ensamblado
+y de simulación. Tras salir con `q`, `$LASTEXITCODE` debe valer 0.
 
 ## Ejemplos
 
@@ -96,7 +99,7 @@ Con dos operandos, `b` es el tope y sale antes que `a`.
 | `-` | 2 | Resta `a − b` | `4 9 -` | −5 |
 | `*` | 2 | Multiplicación | `-7 2 *` | −14 |
 | `/` | 2 | Cociente entero hacia cero | `-7 2 /` | −3 |
-| `%` | 2 | Resto con el signo de a si es distinto de cero | `-17 5 %` | −2 |
+| `%` | 2 | Resto nulo o con el signo de `a` | `-17 5 %` | −2 |
 | `&` | 2 | AND bit a bit | `12 10 &` | 8 |
 | `\|` | 2 | OR bit a bit | `12 10 \|` | 14 |
 | `~` | 1 | Complemento de los 32 bits | `5 ~` | −6 |
@@ -121,8 +124,8 @@ Los desplazamientos de `.data` se miden en bytes desde `buffer`.
 | Mensajes | 772 | Variable | Cadenas terminadas en cero para la consola. |
 
 La pila de operandos crece en `.data`. Para `n = cantidad`, `push` escribe en
-el índice `n` y luego incrementa el contador. `pop` lo decrementa antes de leer
-y comprueba primero que haya un valor disponible.
+el índice `n` y luego incrementa el contador. `pop` comprueba que haya un valor disponible,
+decrementa el contador y lee el elemento de ese índice.
 
 El stack del sistema guarda registros. Cada marco ocupa 16 bytes y sus
 desplazamientos se miden desde el `$sp` de ese procedimiento.
@@ -149,11 +152,15 @@ La [tabla completa](specs/spec.md#24-tabla-de-saltos) incluye los once destinos.
 ## Limitaciones
 
 - Cada línea admite hasta 127 caracteres ASCII más el terminador nulo.
-  El separador es el espacio. Se suponen líneas no vacías y números bien
-  formados. No se comprueba toda la sintaxis de un token que empieza con un dígito.
+  El separador es el espacio. Los literales positivos y negativos exigen
+  terminar en espacio, `\n` o `\0` (por ejemplo, `3 4+`, `12a` y `12n` se
+  rechazan con `Error: numero invalido`, y `-7x` con `Error: operador invalido '-'`).
+  Se suponen líneas no vacías.
 - Los literales admitidos van de −2147483648 a 2147483647. La pila admite
-  64 valores. Al exceder estos límites se informa `Error: numero invalido`
-  o `Error: desbordamiento de pila`, respectivamente.
+  64 valores. Al exceder el rango de un literal se informa `Error: numero invalido`.
+  La comprobación de capacidad (`Error: desbordamiento de pila` y la guarda
+  interna en `push`) es una protección interna: en una sola línea de 127
+  caracteres caben como máximo 64 tokens de un carácter separados por espacio.
 - Los resultados deben caber en 32 bits con signo. No hay detección general
   de desbordamiento en sumas, restas, productos, `-2147483648 n` ni
   `-2147483648 -1 /`. Para `%` con divisor −1 el programa devuelve cero sin dividir.
